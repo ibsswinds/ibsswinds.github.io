@@ -15,6 +15,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 button,select,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px}button,select{cursor:pointer}
 nav button{flex:1;white-space:nowrap}button[aria-pressed=true]{background:var(--blue);border-color:var(--gold);color:var(--ink);font-weight:700}:focus-visible{outline:3px solid var(--acc)}
 #x{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}#x>*{font-size:13px;flex:1 1 130px;min-width:0}#x .hid{display:none}
+.qbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.qbar[hidden]{display:none}
+.qbar input[type=search]{flex:1 1 180px;font-size:13px;padding:5px 10px}
+.qbar .slider-wrap{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);flex:1 1 220px;justify-content:flex-end}
+.qbar input[type=range]{padding:0;border:0;background:none;accent-color:var(--gold);cursor:pointer;width:120px}
+.qbar .min-val{font-weight:700;color:var(--acc);min-width:46px;text-align:right;font-variant-numeric:tabular-nums}
 .w{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
 th,td{padding:8px 11px;text-align:right;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1}
 th{color:var(--mute);font-weight:400;font-size:13px}
@@ -41,6 +47,9 @@ textarea{width:100%;font:inherit;color:var(--fg);background:var(--card);border:1
 .backbtn{font-size:13px;padding:5px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--acc);font-weight:700}
 .vizcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
 .vizcard h3{margin:0 0 10px;font-size:14px;color:var(--fg)}
+.radar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0}
+.radar-grid .vizcard{margin:0}
+.radar-wrap{display:flex;justify-content:center;align-items:center}
 .pr-row{display:grid;grid-template-columns:86px 1fr 56px;align-items:center;gap:10px;margin:7px 0;font-size:13px}
 .pr-track{height:10px;background:var(--line);border-radius:999px;overflow:hidden;position:relative}
 .pr-fill{height:100%;border-radius:999px;transition:width .3s}
@@ -51,10 +60,12 @@ textarea{width:100%;font:inherit;color:var(--fg);background:var(--card);border:1
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
 .svgwrap{overflow-x:auto}.svgwrap svg{display:block;max-width:100%;height:auto}
+svg [data-tip]{cursor:pointer}
+.tip{position:fixed;z-index:999;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12px;line-height:1.4;padding:6px 10px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.22);white-space:nowrap;opacity:0;transform:translate(-50%,-115%);transition:opacity .12s}
+.tip.show{opacity:1}
 #d:not(:empty){border-top:2px dashed var(--line);margin-top:24px;padding-top:4px}
 body.detail main>:not(nav):not(#d),body.detail header .score{display:none!important}body.detail #d{border:0;margin:0}
 .fnote-inline{font-size:12px;color:var(--mute);margin:0 0 10px;padding:6px 10px;background:var(--card);border:1px solid var(--line);border-radius:8px}
-
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
 .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--pink);color:var(--fg);border:1px solid var(--gold)}
 .badge.gold{background:var(--gold);color:var(--card);border-color:var(--gold)}
@@ -69,7 +80,6 @@ body.detail main>:not(nav):not(#d),body.detail header .score{display:none!import
 .poster-score b{font:700 44px/1 "Barlow Condensed",sans-serif;color:var(--acc)}
 .poster-mvp{margin-top:12px;padding-top:10px;border-top:1px dashed var(--gold);font-size:13px}
 .poster-mvp b{color:var(--acc)}
-
 .subnav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .subnav button{font-size:13px;padding:5px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
 .subnav button[aria-pressed=true]{background:var(--blue);border-color:var(--gold);color:var(--ink);font-weight:700}
@@ -84,7 +94,6 @@ body.detail main>:not(nav):not(#d),body.detail header .score{display:none!import
 .pos-wrap{display:flex;flex-direction:column;gap:5px}
 .pos-item{display:grid;grid-template-columns:36px 1fr 40px;align-items:center;gap:8px;font-size:12px}
 .pos-lbl{font-weight:700;color:var(--acc)}
-
 .tbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .tbar[hidden]{display:none}.pills{display:flex;flex-wrap:wrap;gap:6px}
 .pills button{font-size:12px;padding:4px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
@@ -96,6 +105,7 @@ body.detail main>:not(nav):not(#d),body.detail header .score{display:none!import
 <header><div class="in"><h1>群風國企材棒球數據</h1><div class="score" id="s"></div></div></header>
 <main><nav><button id="gb">總覽</button><button id="bb">打擊</button><button id="pb">投手</button><button id="fb">守備</button><button id="ab">進階</button><button id="rb">紀錄簿</button></nav>
 <div id="x"><select id="f" aria-label="範圍"></select><select id="op" aria-label="對手"><option value="">全部對手</option></select><select id="ha" aria-label="主客場"><option value="">主客場</option><option>主場</option><option>客場</option></select><input type="date" id="d1" aria-label="起始日"><input type="date" id="d2" aria-label="結束日"></div>
+<div id="qbar" class="qbar" hidden><input type="search" id="pq" placeholder="搜尋球員姓名…" aria-label="搜尋球員姓名"><div class="slider-wrap"><span id="minLbl">最低打席</span><input type="range" id="minR" min="0" max="20" step="1" value="0" aria-label="最低門檻"><span id="minV" class="min-val">0</span></div></div>
 <div id="o"></div><div id="tbar" class="tbar" hidden></div><div class="w"><table id="t"></table></div>
 <p>點欄位名稱排序，點球員看各盃賽成績。防禦率以 9 局計算。樣本少時，比率數字起伏會很大。</p>
 <section id="d" aria-live="polite"></section></main>
@@ -107,14 +117,15 @@ let filter='all',mode='g',key='PA';
 let bCat='core',pCat='core',tPage=1,tSize=8;
 let advKind='b',abCat='core',apCat='core',advKey=0,advPage=1,advSize=8;
 let fTab='main',fKey=0,fPage=1,fSize=8;
+let qName='',minThreshold=0;
 const ABCATS={
- core:['精簡核心',[0,1,2,4,5,7,8]],
+ core:['精簡核心',[0,1,2,4,5,7,8,12,13,14]],
  contact:['擊球型態',[0,2,3,9,10,11]],
- plate:['選球紀律',[0,1,4,5,6]]
+ plate:['選球紀律',[0,1,4,5,6,12]]
 };
 const APCATS={
- core:['精簡核心',[0,1,2,3,4,5,8]],
- dom:['壓制力',[0,4,5,6,8]],
+ core:['精簡核心',[0,1,2,3,4,5,8,9]],
+ dom:['壓制力',[0,4,5,6,8,9]],
  cmd:['控球效率',[0,1,2,3,7]]
 };
 const BCATS={
@@ -137,14 +148,30 @@ const obp=d=>div(d.H+d.BB+d.HBP,d.AB+d.BB+d.HBP+d.SF);
 const slg=d=>div(d.TB,d.AB);
 const ops=d=>{const o=obp(d);return o==null?null:o+(slg(d)||0)};
 const pct=v=>v==null?'-':(v*100).toFixed(1)+'%';
+
+const woba=d=>{
+ const hbp=d.HBP||0, bb=d.BB||0, ab=d.AB||0, sf=d.SF||0;
+ const den=ab+bb+sf+hbp;
+ if(!den)return null;
+ const h=d.H||0, hr=d.HR||0, tb=d.TB!=null?d.TB:h+(d.D||0)+2*(d.T||0)+3*hr;
+ if(d.D!=null||d.T!=null){
+  const s1=h-(d.D||0)-(d.T||0)-hr;
+  return (bb*0.69+hbp*0.72+s1*0.89+(d.D||0)*1.27+(d.T||0)*1.62+hr*2.10)/den;
+ }
+ const extraBases=Math.max(0,tb-h-3*hr);
+ return (bb*0.69+hbp*0.72+(h-hr)*0.89+extraBases*0.38+hr*2.10)/den;
+};
+const rc=d=>{
+ const den=(d.AB||0)+(d.BB||0)+(d.HBP||0);
+ if(!den)return null;
+ return ((d.H||0)+(d.BB||0)+(d.HBP||0))*(d.TB||0)/den;
+};
 const C={
 b:[['打席',d=>d.PA,v=>v,'PA'],['打數',d=>d.AB,v=>v],['安打',d=>d.H,v=>v],['二安',d=>d['2B'],v=>v],['三安',d=>d['3B'],v=>v],['全壘打',d=>d.HR,v=>v],['打點',d=>d.RBI,v=>v],['得分',d=>d.R,v=>v],['四壞',d=>d.BB,v=>v],['三振',d=>d.SO,v=>v],['盜壘',d=>d.SB,v=>v],['打擊率',d=>div(d.H,d.AB),f3],['上壘率',obp,f3],['長打率',slg,f3],['OPS',ops,f3]],
 p:[['局數',d=>d.outs,ip],['勝',d=>d.W,v=>v],['敗',d=>d.L,v=>v],['救援',d=>d.SV,v=>v],['被安打',d=>d.pH,v=>v],['自責分',d=>d.ER,v=>v],['四壞',d=>d.pBB,v=>v],['三振',d=>d.pSO,v=>v],['防禦率',d=>div(d.ER*27,d.outs),f2],['用球',d=>d.P,v=>v],['好球率',d=>div(d.S*100,d.P),v=>v.toFixed(1)+'%'],['每局用球',d=>div(d.P*3,d.outs),v=>v.toFixed(1)],['面對打席',d=>d.BF,v=>v],['WHIP',d=>div((d.pH+d.pBB)*3,d.outs),f2]]};
 const cups=()=>shown().map(g=>({games:1,players:toP(g)}));
 const lines=name=>cups().filter(c=>c.players[name]).map(c=>c.players[name]);
 const table=(first,rows,cols,sortable,sortAsc)=>'<tr><th>'+first+'</th>'+cols.map((c,i)=>'<th'+(sortable&&key==i?' aria-sort="'+(sortAsc?'ascending':'descending')+'"':'')+'>'+(sortable?'<button data-k="'+i+'">'+c[0]+'</button>':c[0])+'</th>').join('')+'</tr>'+rows.map(([l,d])=>'<tr><td>'+l+'</td>'+cols.map(c=>{const v=c[1](d);return '<td>'+(v==null?'-':c[2](v))+'</td>'}).join('')+'</tr>').join('');
-
-
 
 const GB=[['打席','PA'],['打數','AB'],['得分','R'],['安打','H'],['二安','D'],['三安','T'],['打點','RBI'],['四壞','BB'],['三振','SO'],['觸身','HBP'],['犧飛','SF'],['盜壘','SB']].map(([l,k])=>[l,d=>d[k],v=>v]);
 const GP=[['局數','outs'],['被安打','H'],['失分','R'],['自責分','ER'],['四壞','BB'],['三振','SO'],['用球','P'],['好球','S'],['面對打席','BF']].map(([l,k])=>[l,d=>d[k],k=='outs'?ip:v=>v]);
@@ -163,30 +190,75 @@ function leave(){if(!document.body.classList.contains('detail'))return;draw();wi
 function back(){if(fromGame){toGame();return}leave();if(pushed){pushed=false;try{history.back()}catch(_){}}}
 window.addEventListener('popstate',()=>{if(document.body.classList.contains('detail')){if(fromGame){toGame();try{history.pushState({detail:1},'');pushed=true}catch(_){}}else{pushed=false;leave()}}});
 
-function runDiffChart(L){
+function inningChart(L){
  if(!L.length)return '';
- const chrono=L.slice().reverse();
- let acc=0;const pts=chrono.map((g,i)=>{acc+=(g.us-g.them);return{acc,g,i}});
- const maxA=Math.max(10,...pts.map(p=>Math.abs(p.acc)));
- const W=600,H=130,px=38,py=20;
- const x=i=>pts.length==1?W/2:px+i*(W-px*2)/(pts.length-1);
- const y=v=>H/2-v*(H/2-py)/maxA;
- const poly=pts.map(p=>x(p.i).toFixed(1)+','+y(p.acc).toFixed(1)).join(' ');
- const area='M'+x(0).toFixed(1)+','+(H/2)+' '+pts.map(p=>'L'+x(p.i).toFixed(1)+','+y(p.acc).toFixed(1)).join(' ')+' L'+x(pts.length-1).toFixed(1)+','+(H/2)+' Z';
- return '<div class="vizcard"><h3>累積得失分差走勢</h3><div class="svgwrap"><svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" aria-label="累積得失分差折線圖">'
- +'<line x1="'+px+'" y1="'+(H/2)+'" x2="'+(W-px)+'" y2="'+(H/2)+'" stroke="var(--line)" stroke-dasharray="4 4"/>'
- +'<text x="'+(px-6)+'" y="'+(y(maxA)+4)+'" font-size="10" fill="var(--mute)" text-anchor="end">+'+maxA+'</text>'
- +'<text x="'+(px-6)+'" y="'+(H/2+4)+'" font-size="10" fill="var(--mute)" text-anchor="end">0</text>'
- +'<text x="'+(px-6)+'" y="'+(y(-maxA)+4)+'" font-size="10" fill="var(--mute)" text-anchor="end">-'+maxA+'</text>'
- +'<path d="'+area+'" fill="var(--blue)" opacity="0.25"/>'
- +'<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" points="'+poly+'"/>'
- +pts.map(p=>'<circle cx="'+x(p.i).toFixed(1)+'" cy="'+y(p.acc).toFixed(1)+'" r="4.5" fill="'+(p.g.us>p.g.them?'var(--ok)':'var(--bad)')+'" stroke="var(--card)" stroke-width="1.5"/>'
- +'<text x="'+x(p.i).toFixed(1)+'" y="'+(p.acc>=0?y(p.acc)-9:y(p.acc)+16)+'" font-size="10" font-weight="700" fill="var(--fg)" text-anchor="middle">'+(p.acc>0?'+':'')+p.acc+'</text>'
- +'<text x="'+x(p.i).toFixed(1)+'" y="'+(H-3)+'" font-size="9" fill="var(--mute)" text-anchor="middle">'+p.g.date.slice(5).replace('-','/')+'</text>').join('')
- +'</svg></div></div>';
+ const maxInn=Math.max(4,...L.map(g=>g.line[0].length));
+ const usSum=Array(maxInn).fill(0),themSum=Array(maxInn).fill(0),cnt=Array(maxInn).fill(0);
+ L.forEach(g=>{
+  for(let i=0;i<g.line[0].length;i++){
+   const u=g.line[0][i],t=g.line[1][i];
+   if(u==='X'||t==='X'||u==null||t==null)continue;
+   usSum[i]+=+u;themSum[i]+=+t;cnt[i]++;
+  }
+ });
+ const rows=[];let maxA=1;
+ for(let i=0;i<maxInn;i++){
+  if(!cnt[i])continue;
+  const ua=usSum[i]/cnt[i],ta=themSum[i]/cnt[i];
+  maxA=Math.max(maxA,ua,ta);
+  rows.push({i:i+1,ua,ta,n:cnt[i]});
+ }
+ if(!rows.length)return '';
+ const W=360,H=190,pl=32,pr=14,pt=20,pb=30;
+ const gw=(W-pl-pr)/rows.length,bw=Math.min(18,gw*0.32);
+ const y=v=>H-pb-(v/maxA)*(H-pt-pb);
+ const bars=rows.map((r,idx)=>{
+  const cx=pl+(idx+0.5)*gw;
+  const uh=(r.ua/maxA)*(H-pt-pb),th=(r.ta/maxA)*(H-pt-pb);
+  const tip='第 '+r.i+' 局（'+r.n+' 場）｜場均得分 '+r.ua.toFixed(2)+'・失分 '+r.ta.toFixed(2);
+  return '<g data-tip="'+tip+'">'
+   +'<rect x="'+(cx-gw*0.42).toFixed(1)+'" y="'+pt+'" width="'+(gw*0.84).toFixed(1)+'" height="'+(H-pt-pb)+'" fill="transparent"/>'
+   +'<rect x="'+(cx-bw-1).toFixed(1)+'" y="'+y(r.ua).toFixed(1)+'" width="'+bw+'" height="'+uh.toFixed(1)+'" rx="3" fill="var(--blue)"/>'
+   +'<rect x="'+(cx+1).toFixed(1)+'" y="'+y(r.ta).toFixed(1)+'" width="'+bw+'" height="'+th.toFixed(1)+'" rx="3" fill="var(--bar-fb)"/>'
+   +'<text x="'+cx.toFixed(1)+'" y="'+(H-pb+14)+'" font-size="10" fill="var(--mute)" text-anchor="middle" pointer-events="none">第'+r.i+'局</text></g>';
+ }).join('');
+ return '<div class="vizcard"><h3>團隊逐局平均得失分</h3><div class="svgwrap"><svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'">'
+ +'<line x1="'+pl+'" y1="'+(H-pb)+'" x2="'+(W-pr)+'" y2="'+(H-pb)+'" stroke="var(--line)"/>'
+ +'<line x1="'+pl+'" y1="'+y(maxA).toFixed(1)+'" x2="'+(W-pr)+'" y2="'+y(maxA).toFixed(1)+'" stroke="var(--line)" stroke-dasharray="3 3" opacity="0.6"/>'
+ +'<text x="'+(pl-5)+'" y="'+(y(maxA)+3).toFixed(1)+'" font-size="9" fill="var(--mute)" text-anchor="end">'+maxA.toFixed(1)+'</text>'
+ +'<text x="'+(pl-5)+'" y="'+(H-pb+3)+'" font-size="9" fill="var(--mute)" text-anchor="end">0</text>'
+ +bars+'</svg></div><div class="legend" style="margin-top:4px"><span><i style="background:var(--blue)"></i>場均得分</span><span><i style="background:var(--bar-fb)"></i>場均失分</span></div></div>';
 }
 
-
+function opsTrendChart(L){
+ if(!L.length)return '';
+ const chrono=L.slice().reverse();
+ const pts=chrono.map((g,i)=>{
+  const t=sum(Object.values(toP(g)));
+  return{g,i,o:obp(t)||0,s:slg(t)||0,v:ops(t)||0,h:t.H||0,bb:t.BB||0};
+ });
+ const avg=pts.reduce((a,p)=>a+p.v,0)/pts.length;
+ const maxV=Math.max(1.2,...pts.map(p=>p.v))*1.1;
+ const W=360,H=190,pl=36,pr=18,pt=20,pb=30;
+ const x=i=>pts.length==1?W/2:pl+i*(W-pl-pr)/(pts.length-1);
+ const y=v=>H-pb-(v/maxV)*(H-pt-pb);
+ const poly=pts.map(p=>x(p.i).toFixed(1)+','+y(p.v).toFixed(1)).join(' ');
+ const dots=pts.map(p=>{
+  const tip=p.g.date.slice(5).replace('-','/')+' 對'+p.g.opp+'｜OPS '+f3(p.v)+'（OBP '+f3(p.o)+' / SLG '+f3(p.s)+'・'+p.h+'安 '+p.bb+'BB）';
+  return '<g data-tip="'+tip+'">'
+   +'<circle cx="'+x(p.i).toFixed(1)+'" cy="'+y(p.v).toFixed(1)+'" r="12" fill="transparent"/>'
+   +'<circle cx="'+x(p.i).toFixed(1)+'" cy="'+y(p.v).toFixed(1)+'" r="4.5" fill="'+(p.v>=avg?'var(--gold)':'var(--bar-ld)')+'" stroke="var(--card)" stroke-width="1.5"/>'
+   +'<text x="'+x(p.i).toFixed(1)+'" y="'+(H-pb+14)+'" font-size="9" fill="var(--mute)" text-anchor="middle" pointer-events="none">'+p.g.date.slice(5).replace('-','/')+'</text></g>';
+ }).join('');
+ return '<div class="vizcard"><h3>逐場團隊 OPS 走勢（均 '+f3(avg)+'）</h3><div class="svgwrap"><svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'">'
+ +'<line x1="'+pl+'" y1="'+(H-pb)+'" x2="'+(W-pr)+'" y2="'+(H-pb)+'" stroke="var(--line)"/>'
+ +'<line x1="'+pl+'" y1="'+y(avg).toFixed(1)+'" x2="'+(W-pr)+'" y2="'+y(avg).toFixed(1)+'" stroke="var(--acc)" stroke-dasharray="4 3" opacity="0.7"/>'
+ +'<text x="'+(pl-5)+'" y="'+(y(maxV)+8).toFixed(1)+'" font-size="9" fill="var(--mute)" text-anchor="end">'+f3(maxV)+'</text>'
+ +'<text x="'+(pl-5)+'" y="'+(y(avg)+3).toFixed(1)+'" font-size="9" fill="var(--acc)" text-anchor="end">'+f3(avg)+'</text>'
+ +'<text x="'+(pl-5)+'" y="'+(H-pb+3).toFixed(1)+'" font-size="9" fill="var(--mute)" text-anchor="end">.000</text>'
+ +'<polyline fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-linejoin="round" points="'+poly+'"/>'
+ +dots+'</svg></div><p style="margin:4px 0 0;font-size:11px">虛線為期間平均，游標移至圓點看該場火力明細。</p></div>';
+}
 
 function teamCharts(L){
  const names=[...new Set(L.flatMap(g=>g.bat.map(r=>r[0])))];
@@ -201,20 +273,19 @@ function teamCharts(L){
  const x=v=>pl+(v/maxOBP)*(W-pl-pr);
  const y=v=>H-pb-(v/maxSLG)*(H-pt-pb);
  const shortName=n=>n.includes(' ')?n.split(' ')[0].slice(0,3):n.slice(-2);
- // Sort by OBP desc and place labels with simple vertical nudging to prevent overlap
  const placed=[];
  const dots=pts.map(r=>{
   const o=obp(r.d)||0, s=slg(r.d)||0, cx=x(o), cy=y(s);
   const quad=o>=avgO&&s>=avgS?'var(--gold)':(o>=avgO||s>=avgS?'var(--bar-ld)':'var(--mute)');
   let ly=cy+3, lx=cx+7, anchor='start';
   if(cx>W-pr-36){lx=cx-7;anchor='end';}
-  for(const p of placed){
-   if(Math.abs(p.x-lx)<28&&Math.abs(p.y-ly)<11){ly=p.y+11;}
-  }
+  for(const p of placed){if(Math.abs(p.x-lx)<28&&Math.abs(p.y-ly)<11){ly=p.y+11;}}
   placed.push({x:lx,y:ly});
-  return '<g><title>'+r.n+'｜OBP '+f3(o)+'・SLG '+f3(s)+'・OPS '+f3(o+s)+'</title>'
+  const tipText=r.n+'｜OBP '+f3(o)+'・SLG '+f3(s)+'・OPS '+f3(o+s);
+  return '<g data-tip="'+tipText+'">'
+   +'<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="13" fill="transparent"/>'
    +'<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="5.5" fill="'+quad+'" stroke="var(--card)" stroke-width="1.2"/>'
-   +'<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" font-size="9" fill="var(--fg)" text-anchor="'+anchor+'">'+shortName(r.n)+'</text></g>';
+   +'<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" font-size="9" fill="var(--fg)" text-anchor="'+anchor+'" pointer-events="none">'+shortName(r.n)+'</text></g>';
  }).join('');
  const scatter='<div class="vizcard"><h3>團隊 OBP vs SLG 四象限（≥'+min+'打席）</h3><div class="svgwrap"><svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'">'
  +'<rect x="'+x(avgO).toFixed(1)+'" y="'+pt+'" width="'+(W-pr-x(avgO)).toFixed(1)+'" height="'+(y(avgS)-pt).toFixed(1)+'" fill="var(--gold)" opacity="0.08"/>'
@@ -227,8 +298,7 @@ function teamCharts(L){
  +'<line x1="'+pl+'" y1="'+pt+'" x2="'+pl+'" y2="'+(H-pb)+'" stroke="var(--line)" stroke-width="1.2"/>'
  +'<text x="'+(pl+(W-pl-pr)/2)+'" y="'+(H-6)+'" font-size="10" fill="var(--mute)" text-anchor="middle">上壘率 OBP（虛線為團隊平均 '+f3(avgO)+'）</text>'
  +'<text x="11" y="'+(pt+(H-pt-pb)/2)+'" font-size="10" fill="var(--mute)" text-anchor="middle" transform="rotate(-90 11 '+(pt+(H-pt-pb)/2)+')">長打率 SLG</text>'
- +dots
- +'</svg></div><p style="margin:4px 0 0;font-size:11px">游標移至圓點可看完整姓名與 OBP/SLG/OPS。</p></div>';
+ +dots+'</svg></div><p style="margin:4px 0 0;font-size:11px">游標移至圓點（或手機輕點）可看完整姓名與 OBP/SLG/OPS。</p></div>';
  const topRBI=names.map(n=>({n,v:sum(lines(n)).RBI||0})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v).slice(0,5);
  const maxRBI=Math.max(1,...topRBI.map(r=>r.v));
  const rbiCard='<div class="vizcard"><h3>打點貢獻排行（Top 5）</h3>'+topRBI.map(r=>'<div class="chart-row"><span class="nm">'+r.n+'</span><div class="chart-bar"><div class="acc" style="width:'+(r.v/maxRBI*100).toFixed(1)+'%"></div></div><span class="chart-val">'+r.v+'</span></div>').join('')+'</div>';
@@ -241,8 +311,7 @@ function posChart(x){
  if(!items.length)return '';
  const tot=items.reduce((a,r)=>a+r[1],0);
  return '<div class="vizcard"><h3>守位局數分佈（共 '+ip(tot)+' 局）</h3><div class="pos-wrap">'
- +items.map(([k,v])=>'<div class="pos-item"><span class="pos-lbl">'+k+'</span><div class="chart-bar"><div style="width:'+(v/tot*100).toFixed(1)+'%"></div></div><span class="chart-val">'+ip(v)+'</span></div>').join('')
- +'</div></div>';
+ +items.map(([k,v])=>'<div class="pos-item"><span class="pos-lbl">'+k+'</span><div class="chart-bar"><div style="width:'+(v/tot*100).toFixed(1)+'%"></div></div><span class="chart-val">'+ip(v)+'</span></div>').join('')+'</div></div>';
 }
 
 function pitchBarChart(L){
@@ -260,14 +329,7 @@ function milestones(){
  G.forEach(g=>{const P=toP(g);for(const n in P)allP[n]=sum(allP[n]?[allP[n],P[n]]:[P[n]])});
  const targets=[['H','安打',[5,10,15,20]],['RBI','打點',[5,10,15]],['SB','盜壘',[5,10,15]],['pSO','投手三振',[5,10,15,20]]];
  const list=[];
- for(const n in allP){
-  const d=allP[n];
-  for(const [k,label,steps] of targets){
-   const v=d[k]||0;
-   const nxt=steps.find(s=>s>v&&s-v<=2);
-   if(nxt)list.push({n,label,v,nxt,diff:nxt-v});
-  }
- }
+ for(const n in allP){const d=allP[n];for(const [k,label,steps] of targets){const v=d[k]||0;const nxt=steps.find(s=>s>v&&s-v<=2);if(nxt)list.push({n,label,v,nxt,diff:nxt-v});}}
  if(!list.length)return '';
  list.sort((a,b)=>a.diff-b.diff||b.nxt-a.nxt);
  return '<h2>即將達成里程碑</h2><div class="ms-grid">'+list.slice(0,6).map(m=>'<div class="ms-card"><button class="link" data-p="'+m.n+'"><b>'+m.n+'</b></button> 差 <b>'+m.diff+'</b> '+m.label+'滿 '+m.nxt+'<span>目前累積 '+m.v+'</span></div>').join('')+'</div>';
@@ -277,7 +339,7 @@ function games(){
  const L=shown(),c=r=>L.filter(g=>res(g)==r).length,w=c('勝'),l=c('敗'),t=c('和'),us=L.reduce((a,g)=>a+g.us,0),th=L.reduce((a,g)=>a+g.them,0);
  const stat=[[(us>th?'+':'')+(us-th),'得失分差'],[f3(div(w,w+l)),'勝率'],[f2(div(us,L.length)),'場均得分'],[f2(div(th,L.length)),'場均失分']];
  const team=(n,v,o)=>'<div class="team'+(v<o?' lose':'')+'"><span>'+n+'</span><b>'+v+'</b></div>';
- $('o').innerHTML='<div class="hero"><div class="big">'+w+'–'+l+(t?'–'+t:'')+'</div><div>勝 – 敗'+(t?' – 和':'')+'</div><div class="score">'+stat.map(x=>'<div><b>'+x[0]+'</b>'+x[1]+'</div>').join('')+'</div><div class="strip">'+L.slice(0,7).reverse().map(g=>'<div>'+g.date.slice(5).replace('-','/')+'<span class="n">'+g.opp+'</span><b>'+g.us+'</b><b>'+g.them+'</b>'+res(g)+'</div>').join('')+'</div><p>上排為我隊，下排為對手。共 '+L.length+' 場。</p></div>'+runDiffChart(L)+teamCharts(L)+leaders(L)+milestones()+'<h2>近期比賽</h2><div class="cards">'+L.map(g=>'<article><div class="top"><button class="link" data-g="'+G.indexOf(g)+'"><b>'+g.date.replaceAll('-','/')+'</b>　看完整數據 ›</button><span class="tag'+(g.us>g.them?' win':'')+'">'+res(g)+'</span></div><p>'+g.cup+'・'+g.ha+'</p>'+team('群風國企材',g.us,g.them)+team(g.opp,g.them,g.us)+board(g)+'<p><b>本場焦點</b> '+star(g)+'</p></article>').join('')+'</div>';
+ $('o').innerHTML='<div class="hero"><div class="big">'+w+'–'+l+(t?'–'+t:'')+'</div><div>勝 – 敗'+(t?' – 和':'')+'</div><div class="score">'+stat.map(x=>'<div><b>'+x[0]+'</b>'+x[1]+'</div>').join('')+'</div><div class="strip">'+L.slice(0,7).reverse().map(g=>'<div>'+g.date.slice(5).replace('-','/')+'<span class="n">'+g.opp+'</span><b>'+g.us+'</b><b>'+g.them+'</b>'+res(g)+'</div>').join('')+'</div><p>上排為我隊，下排為對手。共 '+L.length+' 場。</p></div>'+'<div class="vizgrid">'+inningChart(L)+opsTrendChart(L)+'</div>'+teamCharts(L)+leaders(L)+milestones()+'<h2>近期比賽</h2><div class="cards">'+L.map(g=>'<article><div class="top"><button class="link" data-g="'+G.indexOf(g)+'"><b>'+g.date.replaceAll('-','/')+'</b> 看完整數據 ›</button><span class="tag'+(g.us>g.them?' win':'')+'">'+res(g)+'</span></div><p>'+g.cup+'・'+g.ha+'</p>'+team('群風國企材',g.us,g.them)+team(g.opp,g.them,g.us)+board(g)+'<p><b>本場焦點</b> '+star(g)+'</p></article>').join('')+'</div>';
 }
 function game(g){
  const poster='<div class="poster"><div class="poster-top"><span>'+g.cup+'・'+g.ha+'</span><span>'+g.date.replaceAll('-','/')+'・'+res(g)+'</span></div>'
@@ -316,13 +378,52 @@ function usage(){
  $('d').innerHTML=pitchBarChart(shown())+'<h2>最近一次出賽</h2>'+wrap('<tr><th>投手</th><th>日期</th><th>對手</th><th>用球</th><th>距今天數</th></tr>'+rows.map(r=>'<tr><td>'+r.n+'</td><td>'+r.g.date.slice(5)+'</td><td>'+r.g.opp+'</td><td>'+r.d.P+'</td><td>'+r.days+'</td></tr>').join(''));
 }
 
-
-
-const AB_=[['打席',d=>d.PA,v=>v],['優質打席%',d=>div(d.QAB,d.PA),pct],['強擊球',d=>d.HHB,v=>v],['擊球率',d=>div(d.AB-d.SO,d.AB),pct],['三振%',d=>div(d.SO,d.PA),pct],['四壞%',d=>div(d.BB,d.PA),pct],['每打席用球',d=>div(d.PS,d.PA),f2],['BABIP',d=>div(d.H-d.HR,d.AB-d.SO-d.HR+d.SF),f3],['ISO',d=>div(d.TB-d.H,d.AB),f3],['平飛%',d=>div(d.LD,d.AB-d.SO+d.SF),pct],['滾地%',d=>div(d.GB,d.AB-d.SO+d.SF),pct],['飛球%',d=>div(d.FB,d.AB-d.SO+d.SF),pct]];
-const AP=[['面對打席',d=>d.BF,v=>v],['首球好球%',d=>div(d.FPS,d.BF),pct],['好球%',d=>div(d.S,d.P),pct],['揮空率（每球）',d=>div(d.SM,d.P),pct],['三振%',d=>div(d.SO,d.BF),pct],['四壞%',d=>div(d.BB,d.BF),pct],['被打擊率',d=>div(d.H,d.BF-d.BB-d.HBP),f3],['每局用球',d=>div(d.P*3,d.outs),f2],['FIP',d=>div(d.FIPw,d.outs),f2]];
+const AB_=[
+ ['打席',d=>d.PA,v=>v],
+ ['優質打席%',d=>div(d.QAB,d.PA),pct],
+ ['強擊球',d=>d.HHB,v=>v],
+ ['擊球率',d=>div(d.AB-d.SO,d.AB),pct],
+ ['三振%',d=>div(d.SO,d.PA),pct],
+ ['四壞%',d=>div(d.BB,d.PA),pct],
+ ['每打席用球',d=>div(d.PS,d.PA),f2],
+ ['BABIP',d=>div(d.H-d.HR,d.AB-d.SO-d.HR+d.SF),f3],
+ ['ISO',d=>div(d.TB-d.H,d.AB),f3],
+ ['平飛%',d=>div(d.LD,d.AB-d.SO+d.SF),pct],
+ ['滾地%',d=>div(d.GB,d.AB-d.SO+d.SF),pct],
+ ['飛球%',d=>div(d.FB,d.AB-d.SO+d.SF),pct],
+ ['BB/K',d=>div(d.BB,d.SO),f2],
+ ['wOBA',woba,f3],
+ ['RC',rc,f2]
+];
+const AP=[
+ ['面對打席',d=>d.BF,v=>v],
+ ['首球好球%',d=>div(d.FPS,d.BF),pct],
+ ['好球%',d=>div(d.S,d.P),pct],
+ ['揮空率（每球）',d=>div(d.SM,d.P),pct],
+ ['三振%',d=>div(d.SO,d.BF),pct],
+ ['四壞%',d=>div(d.BB,d.BF),pct],
+ ['被打擊率',d=>div(d.H,d.BF-d.BB-d.HBP),f3],
+ ['每局用球',d=>div(d.P*3,d.outs),f2],
+ ['FIP',d=>div(d.FIPw,d.outs),f2],
+ ['K-BB%',d=>d.BF?((d.SO-d.BB)/d.BF):null,pct]
+];
 const acups=()=>A.filter(c=>filter=='all'||inYear(c.cup)||filter==c.cup);
-const merge=(x,k)=>{const a=acups().map(c=>c.players[x]&&c.players[x][k]).filter(Boolean);if(!a.length)return null;const t=sum(a.map(({risp,...d})=>d));t.risp=a.length==1?a[0].risp:null;return t};
-const note='<p class="fnote-inline">進階數據取自 GameChanger 盃賽 CSV，僅支援依「範圍（盃賽）」篩選，已自動隱藏對手、主客場與日期條件。</p>';
+const merge=(x,k)=>{
+ const a=acups().map(c=>c.players[x]&&c.players[x][k]).filter(Boolean);
+ if(!a.length)return null;
+ const t=sum(a.map(({risp,...d})=>d));
+ t.risp=a.length==1?a[0].risp:null;
+ if(k=='b'){
+  const gLines=G.filter(g=>filter=='all'||filter==g.cup||filter==yearOf(g.date))
+   .flatMap(g=>g.bat.filter(r=>r[0]==x).map(r=>r[1]));
+  if(gLines.length){
+   const gSum=sum(gLines);
+   t.D=gSum.D||0;t.T=gSum.T||0;t.HBP=gSum.HBP||0;
+  }
+ }
+ return t;
+};
+const note='<p class="fnote-inline">進階數據取自 GameChanger 盃賽 CSV，僅支援依「範圍（盃賽）」篩選，已自動隱藏對手、主客場與日期條件。wOBA 與 RC 已自動從單場資料補齊二安、三安與觸身球。</p>';
 
 function battedBallBar(d){
  const tot=(d.LD||0)+(d.GB||0)+(d.FB||0);
@@ -331,6 +432,81 @@ function battedBallBar(d){
  return '<div class="vizcard"><h3>擊球型態分佈（共 '+Math.round(tot)+' 球）</h3>'
  +'<div class="sbar"><div class="sbar-ld" style="width:'+ld.toFixed(1)+'%"></div><div class="sbar-gb" style="width:'+gb.toFixed(1)+'%"></div><div class="sbar-fb" style="width:'+fb.toFixed(1)+'%"></div></div>'
  +'<div class="legend"><span><i style="background:var(--bar-ld)"></i>平飛 '+ld.toFixed(1)+'%</span><span><i style="background:var(--bar-gb)"></i>滾地 '+gb.toFixed(1)+'%</span><span><i style="background:var(--bar-fb)"></i>飛球 '+fb.toFixed(1)+'%</span></div></div>';
+}
+
+function buildRadarSVG(title,axes,colorVar){
+ const size=250,cx=size/2,cy=size/2,R=76,n=axes.length;
+ const ang=i=>-Math.PI/2+i*2*Math.PI/n;
+ const pt=(i,ratio)=>[cx+R*ratio*Math.cos(ang(i)),cy+R*ratio*Math.sin(ang(i))];
+ const rings=[0.25,0.5,0.75,1].map(r=>{
+  const pts=axes.map((_,i)=>pt(i,r).map(v=>v.toFixed(1)).join(',')).join(' ');
+  return '<polygon points="'+pts+'" fill="none" stroke="var(--line)" stroke-width="'+(r===1?1.4:0.8)+'"/>';
+ }).join('');
+ const spokes=axes.map((_,i)=>{
+  const [x,y]=pt(i,1);
+  return '<line x1="'+cx+'" y1="'+cy+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="var(--line)" stroke-width="0.8"/>';
+ }).join('');
+ const polyPts=axes.map((a,i)=>pt(i,Math.max(0.08,a.pr/100)).map(v=>v.toFixed(1)).join(',')).join(' ');
+ const dots=axes.map((a,i)=>{
+  const [x,y]=pt(i,Math.max(0.08,a.pr/100));
+  const tipText=a.label+'：'+a.valStr+'（隊內 PR '+a.pr+'）';
+  return '<g data-tip="'+tipText+'">'
+   +'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="14" fill="transparent"/>'
+   +'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4.5" fill="var('+colorVar+')" stroke="var(--card)" stroke-width="1.5"/></g>';
+ }).join('');
+ const labels=axes.map((a,i)=>{
+  const [x,y]=pt(i,1.25);
+  return '<text x="'+x.toFixed(1)+'" y="'+(y+4).toFixed(1)+'" font-size="11" font-weight="700" fill="var(--fg)" text-anchor="middle" pointer-events="none">'+a.label+'</text>'
+   +'<text x="'+x.toFixed(1)+'" y="'+(y+16).toFixed(1)+'" font-size="9.5" fill="var(--mute)" text-anchor="middle" pointer-events="none">'+a.valStr+'</text>';
+ }).join('');
+ return '<div class="vizcard"><h3>'+title+'</h3><div class="radar-wrap"><svg viewBox="0 0 '+size+' '+size+'" width="'+size+'" height="'+size+'">'+rings+spokes+'<polygon points="'+polyPts+'" fill="var('+colorVar+')" fill-opacity="0.28" stroke="var('+colorVar+')" stroke-width="2.2" pointer-events="none"/>'+dots+labels+'</svg></div><p style="text-align:center;margin:2px 0 0;font-size:11px">外圈為隊內 PR 100，游標移至頂點（或手機輕點）看 PR</p></div>';
+}
+
+function batterRadar(x){
+ const mineB=sum(lines(x)),mineA=merge(x,'b');
+ if(!mineB.PA)return '';
+ const names=[...new Set(G.flatMap(g=>g.bat.map(r=>r[0])))];
+ const pool=names.map(n=>({b:sum(lines(n)),a:merge(n,'b')})).filter(r=>r.b.PA>=3);
+ const calcPR=(fn,mineVal,lowGood)=>{
+  if(mineVal==null)return 50;
+  const vals=pool.map(fn).filter(v=>v!=null);
+  if(vals.length<2)return 50;
+  const better=vals.filter(v=>lowGood?v>mineVal:v<mineVal).length;
+  return Math.round(better/(vals.length-1)*100);
+ };
+ const me={b:mineB,a:mineA};
+ const specs=[
+  ['上壘',r=>obp(r.b),f3,false],
+  ['長打',r=>r.a?div(r.a.TB-r.a.H,r.a.AB):div(r.b.TB-r.b.H,r.b.AB),f3,false],
+  ['選球',r=>r.a?div(r.a.BB,r.a.PA):div(r.b.BB,r.b.PA),pct,false],
+  ['擊球品質',r=>r.a?div(r.a.QAB,r.a.PA):null,pct,false],
+  ['速度/盜壘',r=>r.b.SB||0,v=>v+'盜',false]
+ ];
+ const axes=specs.map(([label,fn,fmt,lg])=>{const v=fn(me);return{label,valStr:v==null?'-':fmt(v),pr:calcPR(fn,v,lg)}});
+ return buildRadarSVG('打者五維能力雷達圖（隊內 PR）',axes,'--gold');
+}
+
+function pitcherRadar(x){
+ const mine=merge(x,'p');
+ if(!mine||!mine.BF)return '';
+ const names=[...new Set(acups().flatMap(c=>Object.keys(c.players)))];
+ const pool=names.map(n=>merge(n,'p')).filter(d=>d&&d.BF>=3);
+ const calcPR=(fn,mineVal,lowGood)=>{
+  if(mineVal==null)return 50;
+  const vals=pool.map(fn).filter(v=>v!=null);
+  if(vals.length<2)return 50;
+  const better=vals.filter(v=>lowGood?v>mineVal:v<mineVal).length;
+  return Math.round(better/(vals.length-1)*100);
+ };
+ const specs=[
+  ['K%',d=>div(d.SO,d.BF),pct,false],
+  ['BB%',d=>div(d.BB,d.BF),pct,true],
+  ['好球率',d=>div(d.S,d.P),pct,false],
+  ['揮空率',d=>div(d.SM,d.P),pct,false],
+  ['壓制力(FIP)',d=>div(d.FIPw,d.outs),f2,true]
+ ];
+ const axes=specs.map(([label,fn,fmt,lg])=>{const v=fn(mine);return{label,valStr:v==null?'-':fmt(v),pr:calcPR(fn,v,lg)}});
+ return buildRadarSVG('投手五維能力雷達圖（隊內 PR）',axes,'--bar-ld');
 }
 
 function prCard(x,kind){
@@ -359,7 +535,7 @@ function advanced(){
  const activeCat=isB?abCat:apCat;
  const cols=cats[activeCat][1].map(idx=>allCols[idx]);
  const minKey=isB?'PA':'BF';
- let rows=names.map(x=>[x,merge(x,advKind)]).filter(r=>r[1]&&r[1][minKey]);
+ let rows=names.map(x=>[x,merge(x,advKind)]).filter(r=>r[1]&&r[1][minKey]>0&&r[1][minKey]>=minThreshold&&(!qName||r[0].toLowerCase().includes(qName)));
  if(advKey>=cols.length)advKey=0;
  const colDef=cols[advKey];
  const asc=(isB&&colDef[0]=='三振%')||(!isB&&(colDef[0]=='FIP'||colDef[0]=='四壞%'||colDef[0]=='被打擊率'||colDef[0]=='每局用球'));
@@ -379,7 +555,6 @@ function advanced(){
  const pager=advSize===0?'<span>共 '+totalRows+' 人</span>'+sizeBtn
   :'<button data-apg="'+(advPage-1)+'"'+(advPage<=1?' disabled':'')+'>‹ 上一頁</button><span>第 '+advPage+' / '+pages+' 頁（'+totalRows+' 人）</span><button data-apg="'+(advPage+1)+'"'+(advPage>=pages?' disabled':'')+'>下一頁 ›</button>'+sizeBtn;
  const bar='<div class="tbar"><div class="pills">'+catBtns+'</div><div class="pager">'+pager+'</div></div>';
- const tblHtml=table('球員',pageRows.map(([x,d])=>['<button data-p="'+x+'">'+x+'</button>',d]),cols,true,asc).replace(/aria-sort="(ascending|descending)"/g,'');
  const ths=cols.map((c,i)=>'<th'+(advKey==i?' aria-sort="'+(asc?'ascending':'descending')+'"':'')+'><button data-ak="'+i+'">'+c[0]+'</button></th>').join('');
  const bodyRows=pageRows.map(([x,d])=>'<tr><td><button data-p="'+x+'">'+x+'</button></td>'+cols.map(c=>{const v=c[1](d);return '<td>'+(v==null?'-':c[2](v))+'</td>'}).join('')+'</tr>').join('');
  const advTbl='<div class="w"><table><tr><th>球員</th>'+ths+'</tr>'+bodyRows+'</table></div>';
@@ -414,7 +589,6 @@ function recap(g){
 }
 function share(){const e=$('rc');e.select();try{navigator.clipboard.writeText(e.value).then(()=>$('cp').textContent='已複製',()=>{})}catch(_){}}
 
-
 const POS='P C 1B 2B 3B SS LF CF RF'.split(' ');
 const FC=[['守備機會',d=>d.TC,v=>v],['刺殺',d=>d.PO,v=>v],['助殺',d=>d.A,v=>v],['失誤',d=>d.E,v=>v],['守備率',d=>div(d.PO+d.A,d.TC),f3],['雙殺',d=>d.DP,v=>v]];
 const CC=[['蹲捕局數',d=>d.iC,ip],['捕逸',d=>d.PB,v=>v],['被盜成功',d=>d.SB,v=>v],['阻殺',d=>d.CS,v=>v],['阻殺率',d=>div(d.CS,d.SB+d.CS),pct]];
@@ -425,9 +599,9 @@ const fnote='<p class="fnote-inline">守備數據取自盃賽 CSV，僅支援依
 function fielding(){
  const all=[...new Set(FD.flatMap(c=>Object.keys(c.players)))].map(x=>[x,fm(x)]).filter(r=>r[1]);
  const inn=d=>POS.reduce((a,k)=>a+d['i'+k],0);
- let cols=FC, rows=all.filter(r=>r[1].TC||inn(r[1]));
- if(fTab=='c'){cols=CC; rows=all.filter(r=>r[1].iC);}
- else if(fTab=='pos'){cols=IC; rows=all.filter(r=>inn(r[1])>0);}
+ let cols=FC, rows=all.filter(r=>(r[1].TC||inn(r[1]))&&inn(r[1])>=minThreshold*3&&(!qName||r[0].toLowerCase().includes(qName)));
+ if(fTab=='c'){cols=CC; rows=all.filter(r=>r[1].iC&&r[1].iC>=minThreshold*3&&(!qName||r[0].toLowerCase().includes(qName)));}
+ else if(fTab=='pos'){cols=IC; rows=all.filter(r=>inn(r[1])>0&&inn(r[1])>=minThreshold*3&&(!qName||r[0].toLowerCase().includes(qName)));}
  if(fKey>=cols.length)fKey=0;
  const colDef=cols[fKey];
  const asc=colDef[0]=='失誤'||colDef[0]=='捕逸'||colDef[0]=='被盜成功';
@@ -459,15 +633,33 @@ function fOne(x){
  return '<h2>守備</h2>'+wrap(table('守備',[['目前範圍',d]],FC))+'<br>'+wrap(table('守位局數',[['目前範圍',d]],IC))+(d.iC?'<br>'+wrap(table('捕手',[['目前範圍',d]],CC)):'');
 }
 
+function updateQbar(){
+ const showQ=(mode=='b'||mode=='p'||mode=='f'||mode=='a');
+ $('qbar').hidden=!showQ;
+ if(!showQ)return;
+ let lbl='最低打席',unit=' PA',maxV=25;
+ if(mode=='p'){lbl='最低面對打席';unit=' BF';maxV=45;}
+ else if(mode=='f'){lbl='最低守備局數';unit=' 局';maxV=25;}
+ else if(mode=='a'&&advKind=='p'){lbl='最低面對打席';unit=' BF';maxV=45;}
+ $('minLbl').textContent=lbl;
+ $('minR').max=maxV;
+ if(minThreshold>maxV){minThreshold=maxV;$('minR').value=maxV;}
+ $('minV').textContent=minThreshold+unit;
+}
+
 function draw(){
  const cupOnly=mode=='a'||mode=='f';
  ['op','ha','d1','d2'].forEach(id=>$(id).classList.toggle('hid',cupOnly));
+ updateQbar();
  const names=[...new Set(cups().flatMap(c=>Object.keys(c.players)))];
  const allCols=C[mode=='p'?'p':'b'];
  const cats=mode=='p'?PCATS:BCATS;
  const activeCat=mode=='p'?pCat:bCat;
  const cols=cats[activeCat][1].map(idx=>allCols[idx]);
- let rows=names.map(x=>[x,sum(lines(x))]).filter(r=>mode=='b'?r[1].PA:r[1].BF);
+ let rows=names.map(x=>[x,sum(lines(x))]).filter(r=>{
+  if(qName&&!r[0].toLowerCase().includes(qName))return false;
+  return mode=='b'?(r[1].PA>0&&r[1].PA>=minThreshold):(r[1].BF>0&&r[1].BF>=minThreshold);
+ });
  const safeKey=(key=='PA'||key>=cols.length)?0:key;
  key=safeKey;
  const val=r=>{const v=cols[safeKey][1](r[1]);return v==null?-Infinity:v};
@@ -548,12 +740,13 @@ function player(x,tab){
  const nav='<div class="subnav">'+tabs.map(([k,l])=>'<button data-ptab="'+k+'" data-pname="'+x+'" aria-pressed="'+(pTab==k)+'">'+l+'</button>').join('')+'</div>';
  let body='';
  if(pTab=='sum'){
-  body=form(x)+'<h2>各盃賽打擊</h2><div class="w"><table>'+table('打擊',rows,C.b)+'</table></div>'
+  const radars=(batterRadar(x)||'')+(pitcherRadar(x)||'');
+  body=(radars?'<div class="radar-grid">'+radars+'</div>':'')+form(x)+'<h2>各盃賽打擊</h2><div class="w"><table>'+table('打擊',rows,C.b)+'</table></div>'
    +(hasP?'<br><div class="w"><table>'+table('投手',rows,C.p)+'</table></div>':'');
  }else if(pTab=='bat'){
-  body=form(x)+(merge(x,'b')?.PA?battedBallBar(merge(x,'b')):'')+'<h2>逐場打擊</h2>'+wrap(table('比賽',log(x,'bat'),GB));
+  body=(batterRadar(x)||'')+form(x)+(merge(x,'b')?.PA?battedBallBar(merge(x,'b')):'')+'<h2>逐場打擊</h2>'+wrap(table('比賽',log(x,'bat'),GB));
  }else if(pTab=='pit'){
-  body=pform(x)+'<h2>逐場投球</h2>'+wrap(table('比賽',log(x,'pit'),GP));
+  body=(pitcherRadar(x)||'')+pform(x)+'<h2>逐場投球</h2>'+wrap(table('比賽',log(x,'pit'),GP));
  }else if(pTab=='fld'){
   body=posChart(x)+fOne(x);
  }else if(pTab=='adv'){
@@ -566,14 +759,16 @@ function player(x,tab){
 const years=[...new Set(G.map(g=>yearOf(g.date)))].sort().reverse();
 $('f').innerHTML='<option value="all">歷年全部</option>'+years.map(y=>'<option>'+y+'</option>').join('')+D.map(c=>'<option>'+c.name+'</option>').join('');
 $('f').onchange=e=>{filter=e.target.value;draw()};
-$('gb').onclick=()=>{mode='g';draw()};$('fb').onclick=()=>{mode='f';draw()};$('ab').onclick=()=>{mode='a';draw()};
+$('gb').onclick=()=>{mode='g';draw()};$('fb').onclick=()=>{mode='f';minThreshold=0;$('minR').value=0;draw()};$('ab').onclick=()=>{mode='a';minThreshold=0;$('minR').value=0;draw()};
+$('rb').onclick=()=>{mode='r';draw()};$('bb').onclick=()=>{mode='b';key=0;tPage=1;minThreshold=0;$('minR').value=0;draw()};$('pb').onclick=()=>{mode='p';key=0;tPage=1;minThreshold=0;$('minR').value=0;draw()};
+$('pq').oninput=e=>{qName=e.target.value.trim().toLowerCase();tPage=1;advPage=1;fPage=1;draw()};
+$('minR').oninput=e=>{minThreshold=+e.target.value;tPage=1;advPage=1;fPage=1;draw()};
 $('d').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='cp')share();else if(b.id=='bk')back();else if(b.dataset.ptab)player(b.dataset.pname,b.dataset.ptab);else if(b.dataset.p){fromGame=curGame;gameY=window.scrollY;player(b.dataset.p);window.scrollTo({top:0,behavior:'instant'})}};
 $('tbar').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.cat){if(mode=='p')pCat=b.dataset.cat;else bCat=b.dataset.cat;key=0;draw();}else if(b.dataset.pg){tPage=+b.dataset.pg;draw();}else if(b.dataset.sz!==undefined){tSize=+b.dataset.sz;tPage=1;draw();}};
-$('rb').onclick=()=>{mode='r';draw()};$('bb').onclick=()=>{mode='b';key=0;tPage=1;draw()};$('pb').onclick=()=>{mode='p';key=0;tPage=1;draw()};
 $('op').innerHTML+=G.map(g=>'<option>'+g.opp+'</option>').join('');$('x').onchange=draw;
 $('o').onclick=$('t').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.advkind){advKind=b.dataset.advkind;advKey=0;advPage=1;advanced();return;}
+ if(b.dataset.advkind){advKind=b.dataset.advkind;advKey=0;advPage=1;minThreshold=0;$('minR').value=0;updateQbar();advanced();return;}
  if(b.dataset.acat){if(advKind=='b')abCat=b.dataset.acat;else apCat=b.dataset.acat;advKey=0;advPage=1;advanced();return;}
  if(b.dataset.apg){advPage=+b.dataset.apg;advanced();return;}
  if(b.dataset.asz!==undefined){advSize=+b.dataset.asz;advPage=1;advanced();return;}
@@ -584,5 +779,19 @@ $('o').onclick=$('t').onclick=e=>{
  if(b.dataset.fk!==undefined){fKey=+b.dataset.fk;fielding();return;}
  if(b.dataset.g)game(G[+b.dataset.g]);else if(b.dataset.p)player(b.dataset.p);else if(b.dataset.k!==undefined){key=+b.dataset.k;draw()}
 };
+
+const tip=document.createElement('div');tip.className='tip';document.body.appendChild(tip);
+const showTip=e=>{
+ const el=e.target.closest('[data-tip]');if(!el)return;
+ tip.textContent=el.getAttribute('data-tip');tip.classList.add('show');
+ const r=el.getBoundingClientRect();
+ tip.style.left=(r.left+r.width/2)+'px';tip.style.top=r.top+'px';
+};
+const hideTip=()=>tip.classList.remove('show');
+document.addEventListener('pointerover',showTip);
+document.addEventListener('pointerout',e=>{if(e.target.closest('[data-tip]'))hideTip()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-tip]'))showTip(e);else hideTip()});
+document.addEventListener('scroll',hideTip,{passive:true});
+
 draw();
 </script></body></html>
