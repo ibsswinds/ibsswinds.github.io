@@ -67,7 +67,7 @@ svg [data-tip]{cursor:pointer}
 body.detail main>:not(nav):not(#d),body.detail header .score{display:none!important}body.detail #d{border:0;margin:0}
 .fnote-inline{font-size:12px;color:var(--mute);margin:0 0 10px;padding:6px 10px;background:var(--card);border:1px solid var(--line);border-radius:8px}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
-.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--pink);color:var(--fg);border:1px solid var(--gold)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--pink);color:var(--fg);border:1px solid var(--gold);cursor:pointer}
 .badge.gold{background:var(--gold);color:var(--card);border-color:var(--gold)}
 .badge.blue{background:var(--blue);color:var(--ink);border-color:var(--gold)}
 .ms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:10px 0 18px}
@@ -85,9 +85,16 @@ body.detail main>:not(nav):not(#d),body.detail header .score{display:none!import
 .subnav button[aria-pressed=true]{background:var(--blue);border-color:var(--gold);color:var(--ink);font-weight:700}
 .vizgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0}
 .vizgrid .vizcard{margin:0}
-.chart-row{display:grid;grid-template-columns:64px 1fr 48px;align-items:center;gap:8px;margin:6px 0;font-size:12px}
+.chart-row{display:grid;grid-template-columns:96px 1fr 52px;align-items:center;gap:10px;margin:7px 0;font-size:13px}
 .chart-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:var(--fg)}
-.chart-bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.chart-bar{height:16px;background:var(--line);border-radius:8px;overflow:hidden}
+.rank-card{max-width:720px;margin:12px auto}
+.vbar-wrap{display:flex;align-items:flex-end;justify-content:space-around;gap:8px;height:210px;padding:24px 8px 6px;border-bottom:1.5px solid var(--line);overflow-x:auto}
+.vbar-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:44px;flex:1;cursor:pointer}
+.vbar-val{font-size:11px;font-weight:700;color:var(--acc);margin-bottom:4px;font-variant-numeric:tabular-nums}
+.vbar-fill{width:68%;max-width:44px;min-height:4px;background:var(--gold);border-radius:6px 6px 0 0;transition:height .25s}
+.vbar-names{display:flex;justify-content:space-around;gap:8px;padding:6px 8px 0;overflow-x:auto}
+.vbar-names span{flex:1;min-width:44px;text-align:center;font-size:11px;font-weight:700;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chart-bar>div{height:100%;background:var(--blue);border-radius:6px}
 .chart-bar>div.acc{background:var(--gold)}
 .chart-val{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-weight:700}
@@ -106,6 +113,12 @@ body.detail main>:not(nav):not(#d),body.detail header .score{display:none!import
 .pbp-jump{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .pbp-jump button{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--tile);border:1px solid var(--line);color:var(--acc);white-space:nowrap;font-weight:700}
 .pbp-jump button[aria-pressed=true]{background:var(--blue);border-color:var(--gold);color:var(--ink)}
+.chart-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.chart-ctrl label{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--mute)}
+.chart-ctrl select,.chart-ctrl input[type=number]{font-size:13px;padding:4px 8px;border-radius:8px}
+.cmp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0;align-items:start}
+.cmp-legend{display:flex;justify-content:center;gap:16px;font-size:12px;font-weight:700;margin-top:6px}
+.cmp-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
 .pbp-card{padding:10px 14px;margin:8px 0}
 .pbp-card summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--acc);display:flex;justify-content:space-between;align-items:center;list-style:none}
 .pbp-card summary::-webkit-details-marker{display:none}
@@ -122,7 +135,7 @@ body.detail main>:not(nav):not(#d),body.detail header .score{display:none!import
 .outs i.on{background:var(--gold);border-color:var(--gold)}
 </style></head><body>
 <header><div class="in"><h1>群風國企材棒球數據</h1><div class="score" id="s"></div></div></header>
-<main><nav><button id="gb">總覽</button><button id="bb">打擊</button><button id="pb">投手</button><button id="fb">守備</button><button id="ab">進階</button><button id="rb">紀錄簿</button></nav>
+<main><nav><button id="gb">總覽</button><button id="bb">打擊</button><button id="pb">投手</button><button id="fb">守備</button><button id="ab">進階</button><button id="cb">圖表</button><button id="rb">紀錄簿</button></nav>
 <div id="x"><select id="f" aria-label="範圍"></select><select id="op" aria-label="對手"><option value="">全部對手</option></select><select id="ha" aria-label="主客場"><option value="">主客場</option><option>主場</option><option>客場</option></select><input type="date" id="d1" aria-label="起始日"><input type="date" id="d2" aria-label="結束日"></div>
 <div id="qbar" class="qbar" hidden><input type="search" id="pq" placeholder="搜尋球員姓名…" aria-label="搜尋球員姓名"><div class="slider-wrap"><span id="minLbl">最低打席</span><input type="range" id="minR" min="0" max="20" step="1" value="0" aria-label="最低門檻"><span id="minV" class="min-val">0</span></div></div>
 <div id="o"></div><div id="tbar" class="tbar" hidden></div><div class="w"><table id="t"></table></div>
@@ -461,6 +474,7 @@ function records(){
  +sec('連續場次',['項目','最長','球員'],[streak('連續安打',d=>d.AB+d.SF>0,d=>d.H>0),streak('連續上壘',d=>d.PA>0,d=>d.H+d.BB+d.HBP>0)])
  +sec('比率排行（至少 '+min+' 打席）',['項目','成績','球員'],[rate('打擊率',d=>div(d.H,d.AB)),rate('上壘率',obp),rate('OPS',ops)])
  +sec('球隊單場紀錄',['項目','紀錄','比賽'],[team('最多得分',g=>g.us),team('最大勝分差',g=>g.us-g.them),team('最多安打',g=>g.rhe[0][0])])
+ +'<h2>球員稱號圖鑑</h2>'+wrap('<tr><th>稱號</th><th>達成標準</th><th>說明</th></tr>'+BADGE_DEFS.map(([t,c,req,desc])=>'<tr><td><span class="badge'+(c?' '+c:'')+'">'+t+'</span></td><td>'+req+'</td><td style="text-align:left;white-space:normal">'+desc+'</td></tr>').join(''))
  +'<h2>數據說明</h2><p>上壘率：（安打＋四壞＋觸身）÷（打數＋四壞＋觸身＋犧飛）。長打率：壘打數 ÷ 打數。OPS：上壘率＋長打率。防禦率：自責分 × 9 ÷ 局數。WHIP：（被安打＋四壞）÷ 局數。連續安打：只有四壞或觸身的場次不中斷。局數 2.1 代表 2 又 1/3 局。</p>';
 }
 function usage(){
@@ -739,6 +753,217 @@ function updateQbar(){
  $('minV').textContent=minThreshold+unit;
 }
 
+
+let cTab='scatter', cKind='b', cX='obp', cY='slg', cMin=3, cHi='';
+let cBarMetric='ops', cBarDir='desc', cBarTop=10, cBarOrient='h';
+let cPA='', cPB='';
+
+const CB_METRICS=[
+ ['pa','打席',d=>d.PA,v=>v],
+ ['ab','打數',d=>d.AB,v=>v],
+ ['h','安打',d=>d.H,v=>v],
+ ['rbi','打點',d=>d.RBI,v=>v],
+ ['r','得分',d=>d.R,v=>v],
+ ['bb','四壞',d=>d.BB,v=>v],
+ ['so','三振',d=>d.SO,v=>v],
+ ['sb','盜壘',d=>d.SB,v=>v],
+ ['avg','打擊率',d=>div(d.H,d.AB),f3],
+ ['obp','上壘率 OBP',obp,f3],
+ ['slg','長打率 SLG',slg,f3],
+ ['ops','OPS',ops,f3],
+ ['iso','ISO 純長打',d=>div((d.TB||0)-(d.H||0),d.AB),f3],
+ ['bbp','四壞%',d=>div(d.BB,d.PA),pct],
+ ['kp','三振%',d=>div(d.SO,d.PA),pct],
+ ['woba','wOBA',woba,f3],
+ ['qab','優質打席%',d=>d._a?div(d._a.QAB,d._a.PA):null,pct]
+];
+const CP_METRICS=[
+ ['outs','局數',d=>d.outs,ip],
+ ['bf','面對打席',d=>d.BF,v=>v],
+ ['p','用球數',d=>d.P,v=>v],
+ ['pso','三振',d=>d.pSO,v=>v],
+ ['pbb','四壞',d=>d.pBB,v=>v],
+ ['era','防禦率 ERA',d=>div((d.ER||0)*27,d.outs),f2],
+ ['whip','WHIP',d=>div(((d.pH||0)+(d.pBB||0))*3,d.outs),f2],
+ ['sp','好球率',d=>div(d.S,d.P),pct],
+ ['ppi','每局用球',d=>div((d.P||0)*3,d.outs),f2],
+ ['fip','FIP',d=>d._a?div(d._a.FIPw,d._a.outs):null,f2],
+ ['kp','K%',d=>d._a?div(d._a.SO,d._a.BF):div(d.pSO,d.BF),pct],
+ ['bbp','BB%',d=>d._a?div(d._a.BB,d._a.BF):div(d.pBB,d.BF),pct],
+ ['sw','揮空率',d=>d._a?div(d._a.SM,d._a.P):null,pct]
+];
+
+function getChartPool(kind){
+ const names=[...new Set(cups().flatMap(c=>Object.keys(c.players)))];
+ return names.map(n=>{
+  const d=sum(lines(n));
+  d._a=merge(n,kind);
+  return {n,d};
+ }).filter(r=>kind==='b'?r.d.PA>0:r.d.BF>0);
+}
+
+function buildCompareRadar(title,axes,nameA,nameB){
+ const size=270,cx=size/2,cy=size/2,R=82,n=axes.length;
+ const ang=i=>-Math.PI/2+i*2*Math.PI/n;
+ const pt=(i,ratio)=>[cx+R*ratio*Math.cos(ang(i)),cy+R*ratio*Math.sin(ang(i))];
+ const rings=[0.25,0.5,0.75,1].map(r=>{
+  const pts=axes.map((_,i)=>pt(i,r).map(v=>v.toFixed(1)).join(',')).join(' ');
+  return '<polygon points="'+pts+'" fill="none" stroke="var(--line)" stroke-width="'+(r===1?1.4:0.8)+'"/>';
+ }).join('');
+ const spokes=axes.map((_,i)=>{
+  const [x,y]=pt(i,1);
+  return '<line x1="'+cx+'" y1="'+cy+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="var(--line)" stroke-width="0.8"/>';
+ }).join('');
+ const polyA=axes.map((a,i)=>pt(i,Math.max(0.08,a.prA/100)).map(v=>v.toFixed(1)).join(',')).join(' ');
+ const polyB=axes.map((a,i)=>pt(i,Math.max(0.08,a.prB/100)).map(v=>v.toFixed(1)).join(',')).join(' ');
+ const dotsA=axes.map((a,i)=>{
+  const [x,y]=pt(i,Math.max(0.08,a.prA/100));
+  return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4" fill="var(--gold)" stroke="var(--card)" stroke-width="1.2" data-tip="'+nameA+'｜'+a.label+'：'+a.valA+'（PR '+a.prA+'）"/>';
+ }).join('');
+ const dotsB=axes.map((a,i)=>{
+  const [x,y]=pt(i,Math.max(0.08,a.prB/100));
+  return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4" fill="var(--bar-ld)" stroke="var(--card)" stroke-width="1.2" data-tip="'+nameB+'｜'+a.label+'：'+a.valB+'（PR '+a.prB+'）"/>';
+ }).join('');
+ const labels=axes.map((a,i)=>{
+  const [x,y]=pt(i,1.24);
+  return '<text x="'+x.toFixed(1)+'" y="'+(y+4).toFixed(1)+'" font-size="11" font-weight="700" fill="var(--fg)" text-anchor="middle" pointer-events="none">'+a.label+'</text>';
+ }).join('');
+ return '<div class="vizcard"><h3>'+title+'</h3><div class="radar-wrap"><svg viewBox="0 0 '+size+' '+size+'" width="'+size+'" height="'+size+'">'+rings+spokes
+  +'<polygon points="'+polyA+'" fill="var(--gold)" fill-opacity="0.25" stroke="var(--gold)" stroke-width="2.2" pointer-events="none"/>'
+  +'<polygon points="'+polyB+'" fill="var(--bar-ld)" fill-opacity="0.25" stroke="var(--bar-ld)" stroke-width="2.2" pointer-events="none"/>'
+  +dotsA+dotsB+labels+'</svg></div>'
+  +'<div class="cmp-legend"><span><i style="background:var(--gold)"></i>'+nameA+'</span><span><i style="background:var(--bar-ld)"></i>'+nameB+'</span></div></div>';
+}
+
+function chartWorkshop(){
+ const sub='<div class="subnav">'
+  +'<button data-ctab="scatter" aria-pressed="'+(cTab==='scatter')+'">散佈圖</button>'
+  +'<button data-ctab="bar" aria-pressed="'+(cTab==='bar')+'">排行長條圖</button>'
+  +'<button data-ctab="cmp" aria-pressed="'+(cTab==='cmp')+'">球員對比</button>'
+  +'</div>';
+ const kindSel='<label>類型 <select id="cKindSel"><option value="b"'+(cKind==='b'?' selected':'')+'>打擊</option><option value="p"'+(cKind==='p'?' selected':'')+'>投球</option></select></label>';
+ const metrics=cKind==='b'?CB_METRICS:CP_METRICS;
+ const mMap=Object.fromEntries(metrics.map(m=>[m[0],m]));
+ const pool=getChartPool(cKind);
+ const minKey=cKind==='b'?'PA':'BF';
+ let html='';
+
+ if(cTab==='scatter'){
+  if(!mMap[cX])cX=metrics[cKind==='b'?9:5][0];
+  if(!mMap[cY])cY=metrics[cKind==='b'?10:6][0];
+  const mx=mMap[cX],my=mMap[cY];
+  const pts=pool.filter(r=>(r.d[minKey]||0)>=cMin).map(r=>({n:r.n,x:mx[2](r.d),y:my[2](r.d)})).filter(p=>p.x!=null&&p.y!=null);
+  const ctrl='<div class="chart-ctrl">'+kindSel
+   +'<label>X 軸 <select id="cXSel">'+metrics.map(m=>'<option value="'+m[0]+'"'+(m[0]===cX?' selected':'')+'>'+m[1]+'</option>').join('')+'</select></label>'
+   +'<label>Y 軸 <select id="cYSel">'+metrics.map(m=>'<option value="'+m[0]+'"'+(m[0]===cY?' selected':'')+'>'+m[1]+'</option>').join('')+'</select></label>'
+   +'<label>最低'+minKey+' <input type="number" id="cMinInp" min="0" max="50" value="'+cMin+'" style="width:60px"></label>'
+   +'<label>高亮 <select id="cHiSel"><option value="">無</option>'+pts.map(p=>'<option value="'+p.n+'"'+(p.n===cHi?' selected':'')+'>'+p.n+'</option>').join('')+'</select></label>'
+   +'</div>';
+  if(!pts.length){
+   html=ctrl+'<p class="fnote-inline">目前條件下沒有符合的球員，請調低最低門檻或切換範圍。</p>';
+  }else{
+   const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+   const avgX=xs.reduce((a,b)=>a+b,0)/xs.length,avgY=ys.reduce((a,b)=>a+b,0)/ys.length;
+   const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+   const padX=(maxX-minX)*0.14||1,padY=(maxY-minY)*0.14||1;
+   const x0=minX-padX,x1=maxX+padX,y0=minY-padY,y1=maxY+padY;
+   const W=460,H=270,pl=52,pr=28,pt=20,pb=38;
+   const sx=v=>pl+(v-x0)/(x1-x0)*(W-pl-pr);
+   const sy=v=>H-pb-(v-y0)/(y1-y0)*(H-pt-pb);
+   const shortN=n=>n.includes(' ')?n.split(' ')[0].slice(0,3):n.slice(-2);
+   const dots=pts.map(p=>{
+    const cx=sx(p.x),cy=sy(p.y),hi=cHi&&p.n===cHi;
+    const fill=hi?'var(--bad)':(p.x>=avgX&&p.y>=avgY?'var(--gold)':'var(--bar-ld)');
+    const tip=p.n+'｜'+mx[1]+' '+mx[3](p.x)+'・'+my[1]+' '+my[3](p.y);
+    return '<g data-tip="'+tip+'">'
+     +'<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="12" fill="transparent"/>'
+     +'<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+(hi?7:5.2)+'" fill="'+fill+'" stroke="var(--card)" stroke-width="1.4"/>'
+     +'<text x="'+(cx+7).toFixed(1)+'" y="'+(cy+3).toFixed(1)+'" font-size="'+(hi?10.5:9)+'" font-weight="'+(hi?700:400)+'" fill="var(--fg)" pointer-events="none">'+shortN(p.n)+'</text></g>';
+   }).join('');
+   const svg='<div class="vizcard"><h3>'+mx[1]+' vs '+my[1]+'（共 '+pts.length+' 人）</h3><div class="svgwrap"><svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'">'
+    +'<line x1="'+sx(avgX).toFixed(1)+'" y1="'+pt+'" x2="'+sx(avgX).toFixed(1)+'" y2="'+(H-pb)+'" stroke="var(--acc)" stroke-dasharray="4 3" opacity="0.6"/>'
+    +'<line x1="'+pl+'" y1="'+sy(avgY).toFixed(1)+'" x2="'+(W-pr)+'" y2="'+sy(avgY).toFixed(1)+'" stroke="var(--acc)" stroke-dasharray="4 3" opacity="0.6"/>'
+    +'<line x1="'+pl+'" y1="'+(H-pb)+'" x2="'+(W-pr)+'" y2="'+(H-pb)+'" stroke="var(--line)" stroke-width="1.2"/>'
+    +'<line x1="'+pl+'" y1="'+pt+'" x2="'+pl+'" y2="'+(H-pb)+'" stroke="var(--line)" stroke-width="1.2"/>'
+    +'<text x="'+(pl-6)+'" y="'+(sy(maxY)+4).toFixed(1)+'" font-size="9" fill="var(--mute)" text-anchor="end">'+my[3](maxY)+'</text>'
+    +'<text x="'+(pl-6)+'" y="'+(sy(minY)+4).toFixed(1)+'" font-size="9" fill="var(--mute)" text-anchor="end">'+my[3](minY)+'</text>'
+    +'<text x="'+sx(minX).toFixed(1)+'" y="'+(H-pb+13)+'" font-size="9" fill="var(--mute)" text-anchor="middle">'+mx[3](minX)+'</text>'
+    +'<text x="'+sx(maxX).toFixed(1)+'" y="'+(H-pb+13)+'" font-size="9" fill="var(--mute)" text-anchor="middle">'+mx[3](maxX)+'</text>'
+    +'<text x="'+(pl+(W-pl-pr)/2)+'" y="'+(H-6)+'" font-size="10" fill="var(--mute)" text-anchor="middle">'+mx[1]+'（虛線平均 '+mx[3](avgX)+'）</text>'
+    +'<text x="12" y="'+(pt+(H-pt-pb)/2)+'" font-size="10" fill="var(--mute)" text-anchor="middle" transform="rotate(-90 12 '+(pt+(H-pt-pb)/2)+')">'+my[1]+'（均 '+my[3](avgY)+'）</text>'
+    +dots+'</svg></div><p style="margin:4px 0 0;font-size:11px">游標移至圓點（或手機輕點）可看完整姓名與數值。</p></div>';
+   html=ctrl+svg;
+  }
+ }else if(cTab==='bar'){
+  if(!mMap[cBarMetric])cBarMetric=metrics[cKind==='b'?11:5][0];
+  const mm=mMap[cBarMetric];
+  let rows=pool.filter(r=>(r.d[minKey]||0)>=cMin).map(r=>({n:r.n,v:mm[2](r.d)})).filter(r=>r.v!=null);
+  rows.sort((a,b)=>cBarDir==='desc'?b.v-a.v:a.v-b.v);
+  if(cBarTop>0)rows=rows.slice(0,cBarTop);
+  const ctrl='<div class="chart-ctrl">'+kindSel
+   +'<label>指標 <select id="cBarSel">'+metrics.map(m=>'<option value="'+m[0]+'"'+(m[0]===cBarMetric?' selected':'')+'>'+m[1]+'</option>').join('')+'</select></label>'
+   +'<label>排序 <select id="cBarDirSel"><option value="desc"'+(cBarDir==='desc'?' selected':'')+'>高到低</option><option value="asc"'+(cBarDir==='asc'?' selected':'')+'>低到高</option></select></label>'
+   +'<label>顯示 <select id="cBarTopSel"><option value="5"'+(cBarTop===5?' selected':'')+'>Top 5</option><option value="10"'+(cBarTop===10?' selected':'')+'>Top 10</option><option value="0"'+(cBarTop===0?' selected':'')+'>全部</option></select></label>'
+   +'<label>方向 <select id="cBarOriSel"><option value="h"'+(cBarOrient==='h'?' selected':'')+'>橫向</option><option value="v"'+(cBarOrient==='v'?' selected':'')+'>直向</option></select></label>'
+   +'<label>最低'+minKey+' <input type="number" id="cMinInp" min="0" max="50" value="'+cMin+'" style="width:60px"></label>'
+   +'</div>';
+  if(!rows.length){
+   html=ctrl+'<p class="fnote-inline">目前條件下沒有符合的球員。</p>';
+  }else{
+   const maxV=Math.max(0.0001,...rows.map(r=>Math.abs(r.v)));
+   const shortN=n=>n.includes(' ')?n.split(' ')[0].slice(0,6):n;
+   const body=cBarOrient==='v'
+    ?'<div class="vbar-wrap">'+rows.map(r=>'<div class="vbar-col" data-tip="'+r.n+'｜'+mm[1]+' '+mm[3](r.v)+'"><span class="vbar-val">'+mm[3](r.v)+'</span><div class="vbar-fill" style="height:'+(Math.abs(r.v)/maxV*100).toFixed(1)+'%"></div></div>').join('')+'</div>'
+     +'<div class="vbar-names">'+rows.map(r=>'<span title="'+r.n+'">'+shortN(r.n)+'</span>').join('')+'</div>'
+    :rows.map(r=>'<div class="chart-row" data-tip="'+r.n+'｜'+mm[1]+' '+mm[3](r.v)+'"><span class="nm" title="'+r.n+'">'+r.n+'</span><div class="chart-bar"><div class="acc" style="width:'+(Math.abs(r.v)/maxV*100).toFixed(1)+'%"></div></div><span class="chart-val">'+mm[3](r.v)+'</span></div>').join('');
+   html=ctrl+'<div class="vizcard rank-card"><h3>'+mm[1]+' 排行（'+(cBarDir==='desc'?'高到低':'低到高')+'）</h3>'+body+'</div>';
+  }
+ }else{
+  const names=pool.map(r=>r.n).sort();
+  if(!names.includes(cPA))cPA=names[0]||'';
+  if(!names.includes(cPB))cPB=names[1]||names[0]||'';
+  const ctrl='<div class="chart-ctrl">'+kindSel
+   +'<label>球員 A <select id="cPASel">'+names.map(n=>'<option value="'+n+'"'+(n===cPA?' selected':'')+'>'+n+'</option>').join('')+'</select></label>'
+   +'<label>球員 B <select id="cPBSel">'+names.map(n=>'<option value="'+n+'"'+(n===cPB?' selected':'')+'>'+n+'</option>').join('')+'</select></label>'
+   +'</div>';
+  const pA=pool.find(r=>r.n===cPA),pB=pool.find(r=>r.n===cPB);
+  if(!pA||!pB){
+   html=ctrl+'<p class="fnote-inline">目前範圍內沒有足夠的球員可供對比。</p>';
+  }else{
+   const calcPR=(fn,val,lowGood)=>{
+    if(val==null)return 50;
+    const vals=pool.map(r=>fn(r.d)).filter(v=>v!=null);
+    if(vals.length<2)return 50;
+    const better=vals.filter(v=>lowGood?v>val:v<val).length;
+    return Math.round(better/(vals.length-1)*100);
+   };
+   const specs=cKind==='b'
+    ?[['上壘 OBP',obp,f3,false],['長打 SLG',slg,f3,false],['選球 BB%',d=>div(d.BB,d.PA),pct,false],['擊球品質',d=>d._a?div(d._a.QAB,d._a.PA):null,pct,false],['速度/盜壘',d=>d.SB||0,v=>v+'盜',false]]
+    :[['K%',d=>div(d.pSO,d.BF),pct,false],['BB%',d=>div(d.pBB,d.BF),pct,true],['好球率',d=>div(d.S,d.P),pct,false],['揮空率',d=>d._a?div(d._a.SM,d._a.P):null,pct,false],['FIP',d=>d._a?div(d._a.FIPw,d._a.outs):null,f2,true]];
+   const axes=specs.map(([label,fn,fmt,lg])=>{
+    const vA=fn(pA.d),vB=fn(pB.d);
+    return {label,valA:vA==null?'-':fmt(vA),valB:vB==null?'-':fmt(vB),prA:calcPR(fn,vA,lg),prB:calcPR(fn,vB,lg)};
+   });
+   const cmpTbl=wrap('<tr><th>指標</th><th>'+cPA+'</th><th>'+cPB+'</th><th>PR 對照</th></tr>'
+    +axes.map(a=>'<tr><td>'+a.label+'</td><td>'+a.valA+'</td><td>'+a.valB+'</td><td>'+a.prA+' vs '+a.prB+'</td></tr>').join(''));
+   html=ctrl+'<div class="cmp-grid">'+buildCompareRadar((cKind==='b'?'打者':'投手')+'能力疊加雷達圖',axes,cPA,cPB)+'<div class="vizcard"><h3>關鍵指標並排對照</h3>'+cmpTbl+'</div></div>';
+  }
+ }
+
+ $('o').innerHTML=sub+html;
+ if($('cKindSel'))$('cKindSel').onchange=e=>{cKind=e.target.value;cHi='';cPA='';cPB='';chartWorkshop();};
+ if($('cXSel'))$('cXSel').onchange=e=>{cX=e.target.value;chartWorkshop();};
+ if($('cYSel'))$('cYSel').onchange=e=>{cY=e.target.value;chartWorkshop();};
+ if($('cMinInp'))$('cMinInp').onchange=e=>{cMin=Math.max(0,+e.target.value||0);chartWorkshop();};
+ if($('cHiSel'))$('cHiSel').onchange=e=>{cHi=e.target.value;chartWorkshop();};
+ if($('cBarSel'))$('cBarSel').onchange=e=>{cBarMetric=e.target.value;chartWorkshop();};
+ if($('cBarDirSel'))$('cBarDirSel').onchange=e=>{cBarDir=e.target.value;chartWorkshop();};
+ if($('cBarTopSel'))$('cBarTopSel').onchange=e=>{cBarTop=+e.target.value;chartWorkshop();};
+ if($('cBarOriSel'))$('cBarOriSel').onchange=e=>{cBarOrient=e.target.value;chartWorkshop();};
+ if($('cPASel'))$('cPASel').onchange=e=>{cPA=e.target.value;chartWorkshop();};
+ if($('cPBSel'))$('cPBSel').onchange=e=>{cPB=e.target.value;chartWorkshop();};
+}
+
 function draw(){
  const cupOnly=mode=='a'||mode=='f';
  ['op','ha','d1','d2'].forEach(id=>$(id).classList.toggle('hid',cupOnly));
@@ -775,13 +1000,15 @@ function draw(){
  $('s').innerHTML=[['比賽',cups().reduce((a,c)=>a+c.games,0)],['打擊率',f3(div(t.H,t.AB))],['OPS',f3(ops(t))],['盜壘',t.SB||0],['防禦率',f2(div(t.ER*27,t.outs))]].map(x=>'<div><b>'+x[1]+'</b>'+x[0]+'</div>').join('');
  fromGame=null;
  document.body.classList.remove('detail');
- $('d').innerHTML='';$('o').hidden=mode!='g'&&mode!='r'&&mode!='a'&&mode!='f';$('t').parentNode.hidden=$('s').hidden=mode=='g'||mode=='r'||mode=='a'||mode=='f';
+ $('d').innerHTML='';$('o').hidden=mode!='g'&&mode!='r'&&mode!='a'&&mode!='f'&&mode!='c';$('t').parentNode.hidden=$('s').hidden=mode=='g'||mode=='r'||mode=='a'||mode=='f'||mode=='c';
  if(mode=='g')games();
  if(mode=='r')records();
  if(mode=='a')advanced();
  if(mode=='f')fielding();
+ if(mode=='c')chartWorkshop();
  $('fb').setAttribute('aria-pressed',mode=='f');
  $('ab').setAttribute('aria-pressed',mode=='a');
+ $('cb').setAttribute('aria-pressed',mode=='c');
  if(mode=='p')usage();
  $('rb').setAttribute('aria-pressed',mode=='r');
  $('gb').setAttribute('aria-pressed',mode=='g');
@@ -802,19 +1029,30 @@ function form(x){
  return '<div class="tiles">'+tile('打擊率',f3(div(all.H,all.AB)),all.AB+' 打數 '+all.H+' 安')+tile('上壘率',f3(obp(all)),all.PA+' 打席')+tile('OPS',f3(ops(all)),all.RBI+' 打點・'+all.SB+' 盜壘')+tile('近 '+Math.min(3,log.length)+' 場打擊率',f3(div(last.H,last.AB)),last.AB+' 打數 '+last.H+' 安')+'</div><p><b>最佳單場</b> '+best.g.date.slice(5)+' 對'+best.g.opp+'：'+best.d.AB+' 打數 '+best.d.H+' 安・'+best.d.RBI+' 打點・'+best.d.R+' 得分</p><div class="strip">'+log.map(r=>'<div>'+r.g.date.slice(5).replace('-','/')+'<b>'+r.d.H+'/'+r.d.AB+'</b>上壘 '+(r.d.H+r.d.BB+r.d.HBP)+'</div>').join('')+'</div><p>逐場走勢：安打／打數。</p>';
 }
 
+const BADGE_DEFS=[
+ ['盜壘機器','blue','盜壘 ≥ 5 次','壘間破壞力十足，累計盜壘達 5 次以上'],
+ ['上壘保證','gold','打席 ≥ 6 且 OBP ≥ .500','超過一半打席能上壘，穩定堆疊攻勢'],
+ ['選球眼','blue','打席 ≥ 5 且 BB% ≥ 20%','好球帶辨識極佳，每 5 個打席就有 1 次四壞'],
+ ['優質打席王','gold','打席 ≥ 5 且 QAB% ≥ 55%','高比例打席都能消耗對手用球或擊出紮實球'],
+ ['長打砲','gold','打數 ≥ 5 且 ISO ≥ .250','純長打率達 .250 以上，具備一棒改變戰局的火力'],
+ ['三振製造機','blue','面對打席 ≥ 10 且 K% ≥ 25%','平均每 4 名打者就能送出 1 次三振'],
+ ['控球穩定','','用球數 ≥ 30 且好球率 ≥ 60%','好球率達六成以上，能有效搶好球數壓制打者'],
+ ['鐵捕','','蹲捕局數 ≥ 15 局','累計蹲捕 15 局以上，本壘後方最穩定的指揮官']
+];
+const BADGE_MAP=Object.fromEntries(BADGE_DEFS.map(d=>[d[0],d]));
 function playerBadges(x){
  const b=merge(x,'b'),p=merge(x,'p'),f=fm(x);
  const tot=sum(lines(x));
  const tags=[];
- if(tot.SB>=5)tags.push(['盜壘機器','blue']);
- if(tot.PA>=6&&obp(tot)>=0.5)tags.push(['上壘保證','gold']);
- if(b&&b.PA>=5&&div(b.BB,b.PA)>=0.2)tags.push(['選球眼','blue']);
- if(b&&b.PA>=5&&div(b.QAB,b.PA)>=0.55)tags.push(['優質打席王','gold']);
- if(b&&b.AB>=5&&div(b.TB-b.H,b.AB)>=0.25)tags.push(['長打砲','gold']);
- if(p&&p.BF>=10&&div(p.SO,p.BF)>=0.25)tags.push(['三振製造機','blue']);
- if(p&&p.P>=30&&div(p.S,p.P)>=0.6)tags.push(['控球穩定','']);
- if(f&&f.iC>=15)tags.push(['鐵捕','']);
- return tags.length?'<div class="badges">'+tags.map(([t,c])=>'<span class="badge'+(c?' '+c:'')+'">'+t+'</span>').join('')+'</div>':'';
+ if(tot.SB>=5)tags.push('盜壘機器');
+ if(tot.PA>=6&&obp(tot)>=0.5)tags.push('上壘保證');
+ if(b&&b.PA>=5&&div(b.BB,b.PA)>=0.2)tags.push('選球眼');
+ if(b&&b.PA>=5&&div(b.QAB,b.PA)>=0.55)tags.push('優質打席王');
+ if(b&&b.AB>=5&&div(b.TB-b.H,b.AB)>=0.25)tags.push('長打砲');
+ if(p&&p.BF>=10&&div(p.SO,p.BF)>=0.25)tags.push('三振製造機');
+ if(p&&p.P>=30&&div(p.S,p.P)>=0.6)tags.push('控球穩定');
+ if(f&&f.iC>=15)tags.push('鐵捕');
+ return tags.length?'<div class="badges">'+tags.map(t=>{const [,c,req,desc]=BADGE_MAP[t];return '<span class="badge'+(c?' '+c:'')+'" data-tip="標準：'+req+'｜'+desc+'">'+t+'</span>'}).join('')+'</div>':'';
 }
 
 let pTab='sum';
@@ -851,7 +1089,7 @@ function player(x,tab){
 const years=[...new Set(G.map(g=>yearOf(g.date)))].sort().reverse();
 $('f').innerHTML='<option value="all">歷年全部</option>'+years.map(y=>'<option>'+y+'</option>').join('')+D.map(c=>'<option>'+c.name+'</option>').join('');
 $('f').onchange=e=>{filter=e.target.value;draw()};
-$('gb').onclick=()=>{mode='g';draw()};$('fb').onclick=()=>{mode='f';minThreshold=0;$('minR').value=0;draw()};$('ab').onclick=()=>{mode='a';minThreshold=0;$('minR').value=0;draw()};
+$('gb').onclick=()=>{mode='g';draw()};$('fb').onclick=()=>{mode='f';minThreshold=0;$('minR').value=0;draw()};$('ab').onclick=()=>{mode='a';minThreshold=0;$('minR').value=0;draw()};$('cb').onclick=()=>{mode='c';draw()};
 $('rb').onclick=()=>{mode='r';draw()};$('bb').onclick=()=>{mode='b';key=0;tPage=1;minThreshold=0;$('minR').value=0;draw()};$('pb').onclick=()=>{mode='p';key=0;tPage=1;minThreshold=0;$('minR').value=0;draw()};
 $('pq').oninput=e=>{qName=e.target.value.trim().toLowerCase();tPage=1;advPage=1;fPage=1;draw()};
 $('minR').oninput=e=>{minThreshold=+e.target.value;tPage=1;advPage=1;fPage=1;draw()};
@@ -860,6 +1098,7 @@ $('tbar').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.datas
 $('op').innerHTML+=G.map(g=>'<option>'+g.opp+'</option>').join('');$('x').onchange=draw;
 $('o').onclick=$('t').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ctab){cTab=b.dataset.ctab;chartWorkshop();return;}
  if(b.dataset.advkind){advKind=b.dataset.advkind;advKey=0;advPage=1;minThreshold=0;$('minR').value=0;updateQbar();advanced();return;}
  if(b.dataset.acat){if(advKind=='b')abCat=b.dataset.acat;else apCat=b.dataset.acat;advKey=0;advPage=1;advanced();return;}
  if(b.dataset.apg){advPage=+b.dataset.apg;advanced();return;}
