@@ -50,7 +50,7 @@ textarea{width:100%;font:inherit;color:var(--fg);background:var(--card);border:1
 .radar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0}
 .radar-grid .vizcard{margin:0}
 .radar-wrap{display:flex;justify-content:center;align-items:center}
-.pr-row{display:grid;grid-template-columns:86px 1fr 56px;align-items:center;gap:10px;margin:7px 0;font-size:13px}
+.pr-row{display:grid;grid-template-columns:86px 1fr 56px;align-items:center;gap:10px;margin:7px 0;font-size:13px;cursor:pointer}
 .pr-track{height:10px;background:var(--line);border-radius:999px;overflow:hidden;position:relative}
 .pr-fill{height:100%;border-radius:999px;transition:width .3s}
 .pr-fill.hi{background:var(--gold)}.pr-fill.mid{background:var(--blue)}.pr-fill.lo{background:var(--mute)}
@@ -128,7 +128,7 @@ body.detail main>:not(nav):not(#d),body.detail header .score{display:none!import
 <div id="o"></div><div id="tbar" class="tbar" hidden></div><div class="w"><table id="t"></table></div>
 <p>點欄位名稱排序，點球員看各盃賽成績。防禦率以 9 局計算。樣本少時，比率數字起伏會很大。</p>
 <section id="d" aria-live="polite"></section></main>
-<script src="data.js"></script>
+<script src="data.js?v=20261231"></script>
 <script>
 const yearOf=d=>(+d.slice(0,4)-(+d.slice(5,7)<8?1:0)-1911)+' 學年';
 const inYear=c=>G.some(g=>g.cup==c&&yearOf(g.date)==filter);
@@ -613,7 +613,8 @@ function prCard(x,kind){
   let pr=50;
   if(vals.length>1){const better=vals.filter(u=>lowGood?u>v:u<v).length;pr=Math.round(better/(vals.length-1)*100)}
   const cls=pr>=70?'hi':pr>=35?'mid':'lo';
-  return '<div class="pr-row"><span>'+label+'</span><div class="pr-track"><div class="pr-fill '+cls+'" style="width:'+Math.max(6,pr)+'%"></div></div><span class="pr-val">'+fmt(v)+'</span></div>';
+  const tip=label+'：'+fmt(v)+'（隊內 PR '+pr+'）';
+  return '<div class="pr-row" data-tip="'+tip+'"><span>'+label+'</span><div class="pr-track"><div class="pr-fill '+cls+'" style="width:'+Math.max(6,pr)+'%"></div></div><span class="pr-val">'+fmt(v)+'</span></div>';
  }).join('');
  return '<div class="vizcard"><h3>隊內相對表現（色條為 PR，金色≥70%）</h3>'+rows+'</div>';
 }
@@ -833,7 +834,7 @@ function player(x,tab){
  if(pTab=='sum'){
   const radars=(batterRadar(x)||'')+(pitcherRadar(x)||'');
   body=(radars?'<div class="radar-grid">'+radars+'</div>':'')+form(x)+'<h2>各盃賽打擊</h2><div class="w"><table>'+table('打擊',rows,C.b)+'</table></div>'
-   +(hasP?'<br><div class="w"><table>'+table('投手',rows,C.p)+'</table></div>':'');
+   +(hasP?'<h2>各盃賽投球</h2><div class="w"><table>'+table('投手',rows,C.p)+'</table></div>':'');
  }else if(pTab=='bat'){
   body=(batterRadar(x)||'')+form(x)+(merge(x,'b')?.PA?battedBallBar(merge(x,'b')):'')+'<h2>逐場打擊</h2>'+wrap(table('比賽',log(x,'bat'),GB));
  }else if(pTab=='pit'){
