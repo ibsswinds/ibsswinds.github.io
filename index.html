@@ -64,7 +64,7 @@ svg [data-tip]{cursor:pointer}
 .tip{position:fixed;z-index:999;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12px;line-height:1.4;padding:6px 10px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.22);white-space:nowrap;opacity:0;transform:translate(-50%,-115%);transition:opacity .12s}
 .tip.show{opacity:1}
 #d:not(:empty){border-top:2px dashed var(--line);margin-top:24px;padding-top:4px}
-body.detail main>:not(nav):not(#d),body.detail header .score{display:none!important}body.detail #d{border:0;margin:0}
+body.detail main>:not(nav):not(#d):not(#x),body.detail header .score{display:none!important}body.detail:not(.player-detail) #x{display:none!important}body.detail #d{border:0;margin:0}#x .rstbtn{flex:0 0 auto;white-space:nowrap;font-weight:700;color:var(--acc);border-color:var(--gold)}
 .fnote-inline{font-size:12px;color:var(--mute);margin:0 0 10px;padding:6px 10px;background:var(--card);border:1px solid var(--line);border-radius:8px}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
 .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--pink);color:var(--fg);border:1px solid var(--gold);cursor:pointer}
@@ -136,12 +136,13 @@ body.detail main>:not(nav):not(#d),body.detail header .score{display:none!import
 </style></head><body>
 <header><div class="in"><h1>群風國企材棒球數據</h1><div class="score" id="s"></div></div></header>
 <main><nav><button id="gb">總覽</button><button id="bb">打擊</button><button id="pb">投手</button><button id="fb">守備</button><button id="ab">進階</button><button id="cb">圖表</button><button id="rb">紀錄簿</button></nav>
-<div id="x"><select id="f" aria-label="範圍"></select><select id="op" aria-label="對手"><option value="">全部對手</option></select><select id="ha" aria-label="主客場"><option value="">主客場</option><option>主場</option><option>客場</option></select><input type="date" id="d1" aria-label="起始日"><input type="date" id="d2" aria-label="結束日"></div>
+<div id="x"><select id="f" aria-label="範圍"></select><select id="op" aria-label="對手"><option value="">全部對手</option></select><select id="ha" aria-label="主客場"><option value="">主客場</option><option>主場</option><option>客場</option></select><input type="date" id="d1" aria-label="起始日"><input type="date" id="d2" aria-label="結束日"><button type="button" id="rst" class="rstbtn">重置篩選</button></div>
 <div id="qbar" class="qbar" hidden><input type="search" id="pq" placeholder="搜尋球員姓名…" aria-label="搜尋球員姓名"><div class="slider-wrap"><span id="minLbl">最低打席</span><input type="range" id="minR" min="0" max="20" step="1" value="0" aria-label="最低門檻"><span id="minV" class="min-val">0</span></div></div>
 <div id="o"></div><div id="tbar" class="tbar" hidden></div><div class="w"><table id="t"></table></div>
 <p>點欄位名稱排序，點球員看各盃賽成績。防禦率以 9 局計算。樣本少時，比率數字起伏會很大。</p>
 <section id="d" aria-live="polite"></section></main>
 <script src="data.js?v=20261231"></script>
+<script src="adv-games.js?v=20270102"></script>
 <script>
 const yearOf=d=>(+d.slice(0,4)-(+d.slice(5,7)<8?1:0)-1911)+' 學年';
 const inYear=c=>G.some(g=>g.cup==c&&yearOf(g.date)==filter);
@@ -449,7 +450,7 @@ function game(g,tab){
  }
 
  $('d').innerHTML=dhead(g.date+' 對'+g.opp)+poster+board(g)+nav+body;
- curGame=g;fromGame=null;enter();
+ curGame=g;fromGame=null;curPlayer=null;document.body.classList.remove('player-detail');enter();
 }
 
 const log=(x,k)=>G.map(g=>[g.date+' 對'+g.opp,(g[k].find(r=>r[0]==x)||[])[1]]).filter(r=>r[1]);
@@ -512,15 +513,24 @@ const AP=[
  ['FIP',d=>div(d.FIPw,d.outs),f2],
  ['K-BB%',d=>d.BF?((d.SO-d.BB)/d.BF):null,pct]
 ];
-const acups=()=>A.filter(c=>filter=='all'||inYear(c.cup)||filter==c.cup);
+const hasAG=()=>typeof AG!=='undefined'&&Array.isArray(AG)&&AG.length>0;
+const hasFDG=()=>typeof FDG!=='undefined'&&Array.isArray(FDG)&&FDG.length>0;
+const shownDates=()=>new Set(shown().map(g=>g.date));
+const acups=()=>{
+ if(hasAG()){const ds=shownDates();return AG.filter(c=>ds.has(c.date));}
+ return A.filter(c=>filter=='all'||inYear(c.cup)||filter==c.cup);
+};
+const fcups=()=>{
+ if(hasFDG()){const ds=shownDates();return FDG.filter(c=>ds.has(c.date));}
+ return FD.filter(c=>filter=='all'||inYear(c.cup)||filter==c.cup);
+};
 const merge=(x,k)=>{
  const a=acups().map(c=>c.players[x]&&c.players[x][k]).filter(Boolean);
  if(!a.length)return null;
  const t=sum(a.map(({risp,...d})=>d));
  t.risp=a.length==1?a[0].risp:null;
- if(k=='b'){
-  const gLines=G.filter(g=>filter=='all'||filter==g.cup||filter==yearOf(g.date))
-   .flatMap(g=>g.bat.filter(r=>r[0]==x).map(r=>r[1]));
+ if(k=='b'&&!hasAG()){
+  const gLines=shown().flatMap(g=>g.bat.filter(r=>r[0]==x).map(r=>r[1]));
   if(gLines.length){
    const gSum=sum(gLines);
    t.D=gSum.D||0;t.T=gSum.T||0;t.HBP=gSum.HBP||0;
@@ -528,7 +538,7 @@ const merge=(x,k)=>{
  }
  return t;
 };
-const note='<p class="fnote-inline">進階數據取自 GameChanger 盃賽 CSV，僅支援依「範圍（盃賽）」篩選，已自動隱藏對手、主客場與日期條件。wOBA 與 RC 已自動從單場資料補齊二安、三安與觸身球。</p>';
+const note='<p class="fnote-inline">進階數據取自 GameChanger 單場 CSV，已完整支援依「範圍、對手、主客場與日期區間」即時重新加總。</p>';
 
 function battedBallBar(d){
  const tot=(d.LD||0)+(d.GB||0)+(d.FB||0);
@@ -668,13 +678,14 @@ function advanced(){
 }
 function advOne(x){
  const row=(k,n,c)=>{const d=merge(x,k);return d&&d[n]?wrap(table('進階'+(k=='b'?'打擊':'投球'),[['目前範圍',d]],c)):''};
- const bd=merge(x,'b');
- return (bd&&bd.PA?prCard(x,'b')+battedBallBar(bd):'')+row('b','PA',AB_)+'<br>'+(merge(x,'p')?.BF?prCard(x,'p'):'')+row('p','BF',AP);
+ const bd=merge(x,'b'), pd=merge(x,'p');
+ if((!bd||!bd.PA)&&(!pd||!pd.BF))return '<p class="fnote-inline">此篩選條件下無進階數據，請放寬範圍或點擊「重置篩選」。</p>';
+ return (bd&&bd.PA?prCard(x,'b')+battedBallBar(bd):'')+row('b','PA',AB_)+(pd&&pd.BF?'<br>'+prCard(x,'p')+row('p','BF',AP):'');
 }
 
 function pform(x){
  const log=shown().slice().reverse().map(g=>({g,d:(g.pit.find(r=>r[0]==x)||[])[1]})).filter(r=>r.d);
- if(!log.length)return'';
+ if(!log.length)return '<p class="fnote-inline">此篩選條件下無投球紀錄，請放寬範圍或點擊「重置篩選」。</p>';
  const t=sum(log.map(r=>r.d));
  const maxP=Math.max(20,...log.map(r=>r.d.P));
  const bw=44,gap=18,padL=32,padT=18,padB=34,H=130,W=Math.max(260,log.length*(bw+gap)+padL*2);
@@ -699,11 +710,11 @@ const POS='P C 1B 2B 3B SS LF CF RF'.split(' ');
 const FC=[['守備機會',d=>d.TC,v=>v],['刺殺',d=>d.PO,v=>v],['助殺',d=>d.A,v=>v],['失誤',d=>d.E,v=>v],['守備率',d=>div(d.PO+d.A,d.TC),f3],['雙殺',d=>d.DP,v=>v]];
 const CC=[['蹲捕局數',d=>d.iC,ip],['捕逸',d=>d.PB,v=>v],['被盜成功',d=>d.SB,v=>v],['阻殺',d=>d.CS,v=>v],['阻殺率',d=>div(d.CS,d.SB+d.CS),pct]];
 const IC=POS.map(k=>[k,d=>d['i'+k],v=>v?ip(v):'-']);
-const fm=x=>{const a=FD.filter(c=>filter=='all'||inYear(c.cup)||filter==c.cup).map(c=>c.players[x]).filter(Boolean);return a.length?sum(a):null};
-const fnote='<p class="fnote-inline">守備數據取自盃賽 CSV，僅支援依「範圍（盃賽）」篩選，已自動隱藏對手、主客場與日期條件。各守位欄位是守備局數。</p>';
+const fm=x=>{const a=fcups().map(c=>c.players[x]).filter(Boolean);return a.length?sum(a):null};
+const fnote='<p class="fnote-inline">守備數據取自 GameChanger 單場 CSV，已完整支援依「範圍、對手、主客場與日期區間」即時重新加總。各守位欄位是守備局數。</p>';
 
 function fielding(){
- const all=[...new Set(FD.flatMap(c=>Object.keys(c.players)))].map(x=>[x,fm(x)]).filter(r=>r[1]);
+ const all=[...new Set(fcups().flatMap(c=>Object.keys(c.players)))].map(x=>[x,fm(x)]).filter(r=>r[1]);
  const inn=d=>POS.reduce((a,k)=>a+d['i'+k],0);
  let cols=FC, rows=all.filter(r=>(r[1].TC||inn(r[1]))&&inn(r[1])>=minThreshold*3&&(!qName||r[0].toLowerCase().includes(qName)));
  if(fTab=='c'){cols=CC; rows=all.filter(r=>r[1].iC&&r[1].iC>=minThreshold*3&&(!qName||r[0].toLowerCase().includes(qName)));}
@@ -735,7 +746,7 @@ function fielding(){
  $('o').innerHTML=fnote+sub+bar+'<div class="w"><table><tr><th>球員</th>'+ths+'</tr>'+bodyRows+'</table></div>';
 }
 function fOne(x){
- const d=fm(x);if(!d)return'';
+ const d=fm(x);if(!d)return '<p class="fnote-inline">此篩選條件下無守備數據，請放寬範圍或點擊「重置篩選」。</p>';
  return '<h2>守備</h2>'+wrap(table('守備',[['目前範圍',d]],FC))+'<br>'+wrap(table('守位局數',[['目前範圍',d]],IC))+(d.iC?'<br>'+wrap(table('捕手',[['目前範圍',d]],CC)):'');
 }
 
@@ -965,7 +976,7 @@ function chartWorkshop(){
 }
 
 function draw(){
- const cupOnly=mode=='a'||mode=='f';
+ const cupOnly=(mode=='a'&&!hasAG())||(mode=='f'&&!hasFDG());
  ['op','ha','d1','d2'].forEach(id=>$(id).classList.toggle('hid',cupOnly));
  updateQbar();
  const names=[...new Set(cups().flatMap(c=>Object.keys(c.players)))];
@@ -999,7 +1010,7 @@ function draw(){
  const t=sum(names.flatMap(lines));
  $('s').innerHTML=[['比賽',cups().reduce((a,c)=>a+c.games,0)],['打擊率',f3(div(t.H,t.AB))],['OPS',f3(ops(t))],['盜壘',t.SB||0],['防禦率',f2(div(t.ER*27,t.outs))]].map(x=>'<div><b>'+x[1]+'</b>'+x[0]+'</div>').join('');
  fromGame=null;
- document.body.classList.remove('detail');
+ curPlayer=null;document.body.classList.remove('detail','player-detail');
  $('d').innerHTML='';$('o').hidden=mode!='g'&&mode!='r'&&mode!='a'&&mode!='f'&&mode!='c';$('t').parentNode.hidden=$('s').hidden=mode=='g'||mode=='r'||mode=='a'||mode=='f'||mode=='c';
  if(mode=='g')games();
  if(mode=='r')records();
@@ -1024,7 +1035,7 @@ function leaders(L){
 }
 function form(x){
  const log=shown().slice().reverse().map(g=>({g,d:(g.bat.find(r=>r[0]==x)||[])[1]})).filter(r=>r.d&&r.d.PA);
- if(!log.length)return'<p>目前篩選範圍內沒有打擊紀錄。</p>';
+ if(!log.length)return'<p class="fnote-inline">此篩選條件下無打擊紀錄，請放寬範圍或點擊「重置篩選」。</p>';
  const all=sum(log.map(r=>({...r.d,TB:r.d.H+r.d.D+2*r.d.T}))),last=sum(log.slice(-3).map(r=>r.d)),v=d=>d.H+d.D+2*d.T+d.BB+d.HBP+d.RBI+d.R/2+d.SB/2,best=log.reduce((a,b)=>v(b.d)>v(a.d)?b:a);
  return '<div class="tiles">'+tile('打擊率',f3(div(all.H,all.AB)),all.AB+' 打數 '+all.H+' 安')+tile('上壘率',f3(obp(all)),all.PA+' 打席')+tile('OPS',f3(ops(all)),all.RBI+' 打點・'+all.SB+' 盜壘')+tile('近 '+Math.min(3,log.length)+' 場打擊率',f3(div(last.H,last.AB)),last.AB+' 打數 '+last.H+' 安')+'</div><p><b>最佳單場</b> '+best.g.date.slice(5)+' 對'+best.g.opp+'：'+best.d.AB+' 打數 '+best.d.H+' 安・'+best.d.RBI+' 打點・'+best.d.R+' 得分</p><div class="strip">'+log.map(r=>'<div>'+r.g.date.slice(5).replace('-','/')+'<b>'+r.d.H+'/'+r.d.AB+'</b>上壘 '+(r.d.H+r.d.BB+r.d.HBP)+'</div>').join('')+'</div><p>逐場走勢：安打／打數。</p>';
 }
@@ -1055,8 +1066,9 @@ function playerBadges(x){
  return tags.length?'<div class="badges">'+tags.map(t=>{const [,c,req,desc]=BADGE_MAP[t];return '<span class="badge'+(c?' '+c:'')+'" data-tip="標準：'+req+'｜'+desc+'">'+t+'</span>'}).join('')+'</div>':'';
 }
 
-let pTab='sum';
+let pTab='sum', curPlayer=null;
 function player(x,tab){
+ curPlayer=x;
  if(tab)pTab=tab;else pTab='sum';
  const rows=D.filter(c=>c.players[x]).map(c=>[c.name,c.players[x]]);
  rows.push(['生涯合計',sum(rows.map(r=>r[1]))]);
@@ -1083,19 +1095,22 @@ function player(x,tab){
   body=advOne(x);
  }
  $('d').innerHTML=dhead(x)+playerBadges(x)+nav+body;
+ document.body.classList.add('player-detail');
  if(!tab)enter();
 }
 
 const years=[...new Set(G.map(g=>yearOf(g.date)))].sort().reverse();
 $('f').innerHTML='<option value="all">歷年全部</option>'+years.map(y=>'<option>'+y+'</option>').join('')+D.map(c=>'<option>'+c.name+'</option>').join('');
-$('f').onchange=e=>{filter=e.target.value;draw()};
+const refreshView=()=>{if(document.body.classList.contains('player-detail')&&curPlayer)player(curPlayer,pTab);else draw()};
+$('f').onchange=e=>{filter=e.target.value;refreshView()};
+$('rst').onclick=()=>{filter='all';$('f').value='all';$('op').value='';$('ha').value='';$('d1').value='';$('d2').value='';refreshView()};
 $('gb').onclick=()=>{mode='g';draw()};$('fb').onclick=()=>{mode='f';minThreshold=0;$('minR').value=0;draw()};$('ab').onclick=()=>{mode='a';minThreshold=0;$('minR').value=0;draw()};$('cb').onclick=()=>{mode='c';draw()};
 $('rb').onclick=()=>{mode='r';draw()};$('bb').onclick=()=>{mode='b';key=0;tPage=1;minThreshold=0;$('minR').value=0;draw()};$('pb').onclick=()=>{mode='p';key=0;tPage=1;minThreshold=0;$('minR').value=0;draw()};
 $('pq').oninput=e=>{qName=e.target.value.trim().toLowerCase();tPage=1;advPage=1;fPage=1;draw()};
 $('minR').oninput=e=>{minThreshold=+e.target.value;tPage=1;advPage=1;fPage=1;draw()};
 $('d').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='cp')share();else if(b.id=='bk')back();else if(b.dataset.gtab){gTab=b.dataset.gtab;game(curGame,gTab);}else if(b.dataset.pbpf){pbpFilter=b.dataset.pbpf;pbpInn=null;game(curGame,'pbp');}else if(b.dataset.inn!==undefined){pbpInn=b.dataset.inn==='all'?null:+b.dataset.inn;game(curGame,'pbp');}else if(b.dataset.ptab)player(b.dataset.pname,b.dataset.ptab);else if(b.dataset.p){fromGame=curGame;gameY=window.scrollY;player(b.dataset.p);window.scrollTo({top:0,behavior:'instant'})}};
 $('tbar').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.cat){if(mode=='p')pCat=b.dataset.cat;else bCat=b.dataset.cat;key=0;draw();}else if(b.dataset.pg){tPage=+b.dataset.pg;draw();}else if(b.dataset.sz!==undefined){tSize=+b.dataset.sz;tPage=1;draw();}};
-$('op').innerHTML+=G.map(g=>'<option>'+g.opp+'</option>').join('');$('x').onchange=draw;
+$('op').innerHTML+=[...new Set(G.map(g=>g.opp))].map(o=>'<option>'+o+'</option>').join('');$('x').onchange=refreshView;
 $('o').onclick=$('t').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.ctab){cTab=b.dataset.ctab;chartWorkshop();return;}
