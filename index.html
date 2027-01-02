@@ -159,8 +159,8 @@ const ABCATS={
 };
 const APCATS={
  core:['精簡核心',[0,1,2,3,10,4,5,8,9]],
- dom:['壓制力',[0,4,5,6,8,9]],
- cmd:['控球效率',[0,1,2,3,10,7]]
+ dom:['壓制力',[0,4,5,6,8,9,12,11]],
+ cmd:['控球效率',[0,1,2,3,10,7,13,14]]
 };
 const BCATS={
  core:['精簡核心',[0,2,6,7,10,11,14]],
@@ -212,7 +212,15 @@ const GP=[['局數','outs'],['被安打','H'],['失分','R'],['自責分','ER'],
 const wrap=h=>'<div class="w"><table>'+h+'</table></div>';
 const shown=()=>G.filter(g=>(filter=='all'||filter==g.cup||filter==yearOf(g.date))&&(!$('op').value||g.opp==$('op').value)&&(!$('ha').value||g.ha==$('ha').value)&&(!$('d1').value||g.date>=$('d1').value)&&(!$('d2').value||g.date<=$('d2').value)).sort((a,b)=>b.date.localeCompare(a.date));
 const res=g=>g.us>g.them?'勝':g.us<g.them?'敗':'和';
-const star=g=>{const v=d=>d.H+d.D+2*d.T+d.BB+d.HBP+d.RBI+d.R/2+d.SB/2;const [x,d]=[...g.bat].sort((a,b)=>v(b[1])-v(a[1]))[0];return x+' '+d.AB+' 打數 '+d.H+' 安・'+d.RBI+' 打點・'+d.R+' 得分'+(d.SB?'・'+d.SB+' 盜壘':'')};
+const star=g=>{
+ const bv=d=>(d.H||0)+(d.D||0)+2*(d.T||0)+3*(d.HR||0)+(d.BB||0)+(d.HBP||0)+(d.RBI||0)*0.9+(d.R||0)*0.5+(d.SB||0)*0.5-(d.SO||0)*0.25;
+ const pv=d=>(d.outs||0)*0.9+(d.SO||0)*0.8-(d.ER||0)*1.5-(d.H||0)*0.35-(d.BB||0)*0.45+(d.W?1.5:0)+(d.SV?1:0);
+ const bTop=(g.bat&&g.bat.length)?[...g.bat].sort((a,b)=>bv(b[1])-bv(a[1]))[0]:null;
+ const pTop=(g.pit&&g.pit.length)?[...g.pit].sort((a,b)=>pv(b[1])-pv(a[1]))[0]:null;
+ const bs=bTop?bTop[0]+'（'+bTop[1].AB+'打數'+bTop[1].H+'安'+(bTop[1].RBI?'・'+bTop[1].RBI+'打點':'')+(bTop[1].R?'・'+bTop[1].R+'得分':'')+(bTop[1].SB?'・'+bTop[1].SB+'盜':'')+'）':'-';
+ const ps=pTop?pTop[0]+'（'+ip(pTop[1].outs)+'局・'+pTop[1].SO+'K・'+pTop[1].ER+'責失）':'-';
+ return '打擊 '+bs+'｜投球 '+ps;
+};
 const board=g=>wrap('<tr><th>球隊</th>'+g.line[0].map((_,i)=>'<th>'+(i+1)+'</th>').join('')+'<th>R</th><th>H</th><th>E</th></tr>'+['群風國企材',g.opp].map((t,i)=>'<tr><td>'+t+'</td>'+g.line[i].map(v=>'<td>'+v+'</td>').join('')+'<td><b>'+(i?g.them:g.us)+'</b></td><td>'+g.rhe[i][0]+'</td><td>'+g.rhe[i][1]+'</td></tr>').join(''));
 const dhead=(title)=>'<div class="dhead"><h2>'+title+'</h2><button class="backbtn" id="bk" style="order:-1;flex-basis:100%;text-align:left;border:0;background:none;padding:4px 0;font-size:15px">← 返回</button></div>';
 let listY=0,pushed=false;
@@ -373,7 +381,7 @@ function games(){
  const L=shown(),c=r=>L.filter(g=>res(g)==r).length,w=c('勝'),l=c('敗'),t=c('和'),us=L.reduce((a,g)=>a+g.us,0),th=L.reduce((a,g)=>a+g.them,0);
  const stat=[[(us>th?'+':'')+(us-th),'得失分差'],[f3(div(w,w+l)),'勝率'],[f2(div(us,L.length)),'場均得分'],[f2(div(th,L.length)),'場均失分']];
  const team=(n,v,o)=>'<div class="team'+(v<o?' lose':'')+'"><span>'+n+'</span><b>'+v+'</b></div>';
- $('o').innerHTML='<div class="hero"><div class="big">'+w+'–'+l+(t?'–'+t:'')+'</div><div>勝 – 敗'+(t?' – 和':'')+'</div><div class="score">'+stat.map(x=>'<div><b>'+x[0]+'</b>'+x[1]+'</div>').join('')+'</div><div class="strip">'+L.slice(0,7).reverse().map(g=>'<div>'+g.date.slice(5).replace('-','/')+'<span class="n">'+g.opp+'</span><b>'+g.us+'</b><b>'+g.them+'</b>'+res(g)+'</div>').join('')+'</div><p>共 '+L.length+' 場。</p></div>'+'<div class="vizgrid">'+inningChart(L)+opsTrendChart(L)+'</div>'+teamCharts(L)+leaders(L)+milestones()+'<h2>近期比賽</h2><div class="cards">'+L.map(g=>'<article><div class="top"><button class="link" data-g="'+G.indexOf(g)+'"><b>'+g.date.replaceAll('-','/')+'</b> 看完整數據 ›</button><span class="tag'+(g.us>g.them?' win':'')+'">'+res(g)+'</span></div><p>'+g.cup+'・'+g.ha+'</p>'+team('群風國企材',g.us,g.them)+team(g.opp,g.them,g.us)+board(g)+'<p><b>本場焦點</b> '+star(g)+'</p></article>').join('')+'</div>';
+ $('o').innerHTML='<div class="hero"><div class="big">'+w+'–'+l+(t?'–'+t:'')+'</div><div>勝 – 敗'+(t?' – 和':'')+'</div><div class="score">'+stat.map(x=>'<div><b>'+x[0]+'</b>'+x[1]+'</div>').join('')+'</div><div class="strip">'+L.slice(0,7).reverse().map(g=>'<div>'+g.date.slice(5).replace('-','/')+'<span class="n">'+g.opp+'</span><b>'+g.us+'</b><b>'+g.them+'</b>'+res(g)+'</div>').join('')+'</div><p>共 '+L.length+' 場。</p></div>'+'<div class="vizgrid">'+inningChart(L)+opsTrendChart(L)+'</div>'+teamCharts(L)+leaders(L)+milestones()+'<h2>近期比賽</h2><div class="cards">'+L.map(g=>'<article><div class="top"><button class="link" data-g="'+G.indexOf(g)+'"><b>'+g.date.replaceAll('-','/')+'</b> 看完整數據 ›</button><span class="tag'+(g.us>g.them?' win':'')+'">'+res(g)+'</span></div><p>'+g.cup+'・'+g.ha+'</p>'+team('群風國企材',g.us,g.them)+team(g.opp,g.them,g.us)+board(g)+'<p><b>本場 MVP</b> '+star(g)+'</p></article>').join('')+'</div>';
 }
 
 let gTab='box', pbpFilter='all', pbpInn=null;
@@ -385,7 +393,7 @@ function game(g,tab){
  const poster='<div class="poster"><div class="poster-top"><span>'+g.cup+'・'+g.ha+'</span><span>'+g.date.replaceAll('-','/')+'・'+res(g)+'</span></div>'
  +'<div class="poster-score"><span>群風國企材</span><b>'+g.us+'</b></div>'
  +'<div class="poster-score"><span>'+g.opp+'</span><b>'+g.them+'</b></div>'
- +'<div class="poster-mvp"><b>本場焦點</b> '+star(g)+'<br><b>投手群</b> '+g.pit.map(([n,d])=>n+' '+ip(d.outs)+'局 '+d.SO+'K').join('、')+'</div></div>';
+ +'<div class="poster-mvp"><b>本場 MVP</b> '+star(g)+'<br><b>投手群</b> '+g.pit.map(([n,d])=>n+' '+ip(d.outs)+'局 '+d.SO+'K').join('、')+'</div></div>';
 
  const nav='<div class="subnav" style="margin:12px 0">'
   +'<button data-gtab="box" aria-pressed="'+(gTab==='box')+'">Box Score 數據</button>'
@@ -519,7 +527,11 @@ const AP=[
  ['每局用球',d=>div(d.P*3,d.outs),f2],
  ['FIP',d=>div(d.FIPw,d.outs),f2],
  ['K-BB%',d=>d.BF?((d.SO-d.BB)/d.BF):null,pct],
- ['CSW%',d=>d.SW!=null&&d.P?(d.S-d.SW+d.SM)/d.P:null,pct]
+ ['CSW%',d=>d.SW!=null&&d.P?(d.S-d.SW+d.SM)/d.P:null,pct],
+ ['LOB%',d=>{const on=(d.H||0)+(d.BB||0)+(d.HBP||0),den=on-1.4*(d.HR||0);return den>0?Math.max(0,Math.min(1,(on-(d.R||0))/den)):null},pct],
+ ['BABIP',d=>{const num=(d.H||0)-(d.HR||0),den=(d.BF||0)-(d.BB||0)-(d.HBP||0)-(d.SO||0)-(d.HR||0);return den>0?num/den:null},f3],
+ ['P/BF',d=>div(d.P,d.BF),f2],
+ ['BB/K',d=>div(d.BB,d.SO),f2]
 ];
 const hasAG=()=>typeof AG!=='undefined'&&Array.isArray(AG)&&AG.length>0;
 const hasFDG=()=>typeof FDG!=='undefined'&&Array.isArray(FDG)&&FDG.length>0;
@@ -542,6 +554,14 @@ const merge=(x,k)=>{
   if(gLines.length){
    const gSum=sum(gLines);
    t.D=gSum.D||0;t.T=gSum.T||0;t.HBP=gSum.HBP||0;
+  }
+ }
+ if(k=='p'){
+  const pLines=shown().flatMap(g=>g.pit.filter(r=>r[0]==x).map(r=>r[1]));
+  if(pLines.length){
+   const pSum=sum(pLines);
+   t.R=pSum.R||0;
+   t.ER=pSum.ER||0;
   }
  }
  return t;
@@ -662,7 +682,7 @@ function advanced(){
  let rows=names.map(x=>[x,merge(x,advKind)]).filter(r=>r[1]&&r[1][minKey]>0&&r[1][minKey]>=minThreshold&&(!qName||r[0].toLowerCase().includes(qName)));
  if(advKey>=cols.length)advKey=0;
  const colDef=cols[advKey];
- const asc=(isB&&colDef[0]=='三振%')||(!isB&&(colDef[0]=='FIP'||colDef[0]=='四壞%'||colDef[0]=='被打擊率'||colDef[0]=='每局用球'));
+ const asc=(isB&&colDef[0]=='三振%')||(!isB&&(colDef[0]=='FIP'||colDef[0]=='四壞%'||colDef[0]=='被打擊率'||colDef[0]=='每局用球'||colDef[0]=='P/BF'||colDef[0]=='BB/K'));
  rows.sort((a,b)=>{
   const va=colDef[1](a[1]),vb=colDef[1](b[1]);
   const x=va==null?-Infinity:va,y=vb==null?-Infinity:vb;
@@ -710,7 +730,7 @@ function pform(x){
 }
 
 function recap(g){
- return g.date.replaceAll('-','/')+' '+g.cup+'\n群風國企材 '+g.us+'：'+g.them+' '+g.opp+'（'+res(g)+'）\n本場焦點：'+star(g)+'\n投手：'+g.pit.map(([n,d])=>n+' '+ip(d.outs)+' 局 '+d.SO+'K').join('、');
+ return g.date.replaceAll('-','/')+' '+g.cup+'\n群風國企材 '+g.us+'：'+g.them+' '+g.opp+'（'+res(g)+'）\n本場 MVP：'+star(g)+'\n投手：'+g.pit.map(([n,d])=>n+' '+ip(d.outs)+' 局 '+d.SO+'K').join('、');
 }
 function share(){const e=$('rc');e.select();try{navigator.clipboard.writeText(e.value).then(()=>$('cp').textContent='已複製',()=>{})}catch(_){}}
 
@@ -1170,6 +1190,7 @@ const BADGE_DEFS=[
  ['上壘保證','gold','打席 ≥ 6 且 OBP ≥ .500','超過一半打席能上壘，穩定堆疊攻勢'],
  ['選球眼','blue','打席 ≥ 5 且 BB% ≥ 20%','好球帶辨識極佳，每 5 個打席就有 1 次四壞'],
  ['優質打席王','gold','打席 ≥ 5 且 QAB% ≥ 55%','高比例打席都能消耗對手用球或擊出紮實球'],
+ ['耗球魔人','blue','打席 ≥ 5 且 P/PA ≥ 4.2','纏鬥力極強，平均每個打席讓對手投超過 4.2 球'],
  ['長打砲','gold','打數 ≥ 5 且 ISO ≥ .250','純長打率達 .250 以上，具備一棒改變戰局的火力'],
  ['三振製造機','blue','面對打席 ≥ 10 且 K% ≥ 25%','平均每 4 名打者就能送出 1 次三振'],
  ['控球穩定','','用球數 ≥ 30 且好球率 ≥ 60%','好球率達六成以上，能有效搶好球數壓制打者'],
@@ -1184,6 +1205,7 @@ function playerBadges(x){
  if(tot.PA>=6&&obp(tot)>=0.5)tags.push('上壘保證');
  if(b&&b.PA>=5&&div(b.BB,b.PA)>=0.2)tags.push('選球眼');
  if(b&&b.PA>=5&&div(b.QAB,b.PA)>=0.55)tags.push('優質打席王');
+ if(b&&b.PA>=5&&div(b.PS,b.PA)>=4.2)tags.push('耗球魔人');
  if(b&&b.AB>=5&&div(b.TB-b.H,b.AB)>=0.25)tags.push('長打砲');
  if(p&&p.BF>=10&&div(p.SO,p.BF)>=0.25)tags.push('三振製造機');
  if(p&&p.P>=30&&div(p.S,p.P)>=0.6)tags.push('控球穩定');
