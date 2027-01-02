@@ -112,7 +112,7 @@ function swings(g,halves){
  return t.map(c=>({n:c.n,S:c.S,SW:c.SW,SM:c.SM,ok:c.S==c.d.S,box:c.d.S}));
 }
 function batStats(g,halves){
- const names=g.bat.map(r=>r[0]),out={},B={'1st':1,'2nd':2,'3rd':3},strip=s=>s.replace(/^[RLS] /,'').trim();let runs=0;
+ const names=g.bat.map(r=>r[0]),out={},B={'1st':1,'2nd':2,'3rd':3},strip=s=>s.replace(/^[RLS]\s+/,'').trim();let runs=0;
  for(const h of halves){if(h.team!='群風國企材')continue;const on=new Map();
   const move=c=>{let m;c=c.trim();
    if(m=c.match(/Pinch runner (.+?) in for .*?[RLS] (.+)$/)){const o=strip(m[2]);if(on.has(o)){on.set(strip(m[1]),on.get(o));on.delete(o)}return}
@@ -121,8 +121,10 @@ function batStats(g,halves){
    if(v=='scores'||(v=='steals'&&m[3]=='home')){runs++;on.delete(who)}else if(/advances|steals|remains|held|placed/.test(v)&&B[m[3]])on.set(who,B[m[3]]);else if(/out|caught|picked|doubled/.test(v))on.delete(who)};
   for(const e of h.ev){
    const pit=e.pit.join(', ').split(/,\s*/);pit.forEach(move);
-   const d=e.text.filter(t=>!/ at bat$/.test(t)).join(' '),who=names.find(n=>strip(d).startsWith(n+' '));
+   const d=e.text.filter(t=>!/ at bat$/.test(t)).join(' '),
+         who=names.find(n=>strip(d).startsWith(n+' ')||d.includes(n+' '));
    const code=CODE[e.type]?.[0];
+   if(code&&!who&&d.trim())console.warn('⚠ 認不出打者:',h.inn,e.type,d);
    if(code&&who){const s=out[who]??={RAB:0,RH:0,NP:0,SWG:0,WH:0,FPN:0,FPSW:0};
      const p=pit.map(x=>x.replace(/^.*?: /,'').replace(/\.$/,'')).filter(k=>/^(Ball \d|Strike \d (looking|swinging)|Foul( tip)?|In play)$/.test(k)),swung=k=>/swinging|Foul|In play/.test(k);
      s.NP+=p.length;s.SWG+=p.filter(swung).length;s.WH+=p.filter(k=>/swinging|tip/.test(k)).length;if(p.length){s.FPN++;if(swung(p[0]))s.FPSW++}
