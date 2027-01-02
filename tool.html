@@ -87,7 +87,7 @@ function parsePbp(text){
   if(!half)continue;
   if(TYPES.test(l)){ev={type:l,text:[],pit:[]};half.ev.unshift(ev);continue}
   if(!ev)continue;
-  if(m=l.match(/^(.+?) (\d+) - (.+?) (\d+)(?: \||$)/))ev.score=isUs(m[1])?m[2]+'-'+m[4]:m[4]+'-'+m[2];
+  if(m=l.match(/^(.+?) (\d+) - (.+?) (\d+)(?: \||$)/)){ev.score=isUs(m[1])?m[2]+'-'+m[4]:m[4]+'-'+m[2];if(m=l.match(/(\d) Outs?$/))ev.outs=+m[1];continue}
   if(m=l.match(/(\d) Outs?$/))ev.outs=+m[1];
   else if(/\b(Ball \d|Strike \d|Foul|In play|Pickoff)\b|^Lineup changed/.test(l))ev.pit.push(l);else ev.text.push(l);
  }
@@ -121,7 +121,7 @@ function batStats(g,halves){
    if(v=='scores'||(v=='steals'&&m[3]=='home')){runs++;on.delete(who)}else if(/advances|steals|remains|held|placed/.test(v)&&B[m[3]])on.set(who,B[m[3]]);else if(/out|caught|picked|doubled/.test(v))on.delete(who)};
   for(const e of h.ev){
    const pit=e.pit.join(', ').split(/,\s*/);pit.forEach(move);
-   const d=e.text.filter(t=>!/ at bat$/.test(t)).join(' '),
+   const d=e.text.filter(t=>!/ at bat$|^\S.* \d+ - /.test(t)).join(' '),
          who=names.find(n=>strip(d).startsWith(n+' '));
    const code=CODE[e.type]?.[0];
    if(code&&!who&&d.trim())console.warn('⚠ 認不出打者:',h.inn,e.type,d);
