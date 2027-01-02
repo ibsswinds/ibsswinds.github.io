@@ -107,6 +107,8 @@ function swings(g,halves){
    for(const x of e.pit.join(', ').split(/,\s*/)){const k=x.replace(/^.*?: /,'').replace(/\.$/,'');
      if(/^Ball \d$/.test(k))c.P++;else if(/^Strike \d looking$/.test(k)){c.P++;c.S++}else if(/^(Strike \d swinging|Foul( tip)?|In play)$/.test(k)){c.P++;c.S++;c.SW++;if(/swinging|tip/.test(k))c.SM++}}
    if(e.type!='Runner Out')c.bf++}}
+ const seq=halves.filter(h=>h.team!='群風國企材').flatMap(h=>h.ev).flatMap(e=>e.pit.join(', ').split(/,\s*/)).map(x=>x.replace(/^.*?: /,'').replace(/\.$/,'')).filter(k=>/^(Strike \d (looking|swinging)|Foul( tip)?|In play)$/.test(k));
+ if(seq.length==g.pit.reduce((a,r)=>a+r[1].S,0)){let at=0;return t.map(c=>{const m=seq.slice(at,at+=c.d.S);return{n:c.n,S:c.d.S,SW:m.filter(k=>!/looking/.test(k)).length,SM:m.filter(k=>/swinging|tip/.test(k)).length,ok:true,box:c.d.S}})}
  return t.map(c=>({n:c.n,S:c.S,SW:c.SW,SM:c.SM,ok:c.S==c.d.S,box:c.d.S}));
 }
 function checkPbp(g,pbp){
@@ -123,9 +125,10 @@ $('rd').onclick=()=>{if(!data){$('st').textContent='請先讀入目前的 data.j
  const games=parsePbp($('tx').value);if(!games.length)$('msg').textContent='沒有找到 Top／Bottom 開頭的局次。';
  for(const x of games){const n=s=>s.replace(/\s/g,''),hit=data.G.filter(g=>n(g.opp)==n(x.opp));
   if(hit.length!=1){pend.push({file:'文字轉播 對'+x.opp,error:hit.length?'同一對手有多場，目前無法自動判斷':'資料裡沒有這個對手，請先加入 box score 並按下載，再用新的 data.js'});continue}
-  pend.push({pbp:x.pbp,sw:swings(hit[0],x.halves),target:hit[0],cup:hit[0].cup,warn:checkPbp(hit[0],x.pbp)})}
+  const sw=swings(hit[0],x.halves),ag=adv?.AG.find(y=>y.date==hit[0].date);for(const w of sw){const c=ag?.players[w.n]?.p?.SM;if(w.ok&&c!=null&&c!=w.SM){w.ok=false;w.why='揮空 '+w.SM+'／CSV '+c}}
+  pend.push({pbp:x.pbp,sw,target:hit[0],cup:hit[0].cup,warn:checkPbp(hit[0],x.pbp)})}
  $('tx').value='';show()};
-function show(){$('list').innerHTML=pend.map((p,i)=>{if(p.error)return'<article><b>'+esc(p.file)+'</b><p class="w">讀取失敗：'+esc(p.error)+'</p></article>';if(p.pbp)return'<article><b>逐打席 '+esc(p.target.date+' 對'+p.target.opp)+'（'+p.pbp.length+' 個半局）</b>'+(p.warn.length?p.warn.map(w=>'<p class="w">⚠ '+esc(w)+'</p>').join(''):'<p>與 box score 相符</p>')+p.sw.map(w=>w.ok?'<p>'+esc(w.n)+'：揮棒 '+w.SW+'、揮空 '+w.SM+'</p>':'<p class="w">⚠ '+esc(w.n)+' 好球數 '+w.S+'／box '+w.box+'，不寫入</p>').join('')+'<button data-del="'+i+'">移除</button></article>';const g=p.game;
+function show(){$('list').innerHTML=pend.map((p,i)=>{if(p.error)return'<article><b>'+esc(p.file)+'</b><p class="w">讀取失敗：'+esc(p.error)+'</p></article>';if(p.pbp)return'<article><b>逐打席 '+esc(p.target.date+' 對'+p.target.opp)+'（'+p.pbp.length+' 個半局）</b>'+(p.warn.length?p.warn.map(w=>'<p class="w">⚠ '+esc(w)+'</p>').join(''):'<p>與 box score 相符</p>')+p.sw.map(w=>w.ok?'<p>'+esc(w.n)+'：揮棒 '+w.SW+'、揮空 '+w.SM+'</p>':'<p class="w">⚠ '+esc(w.n)+' '+(w.why||'好球數 '+w.S+'／box '+w.box)+'，不寫入</p>').join('')+'<button data-del="'+i+'">移除</button></article>';const g=p.game;
   return'<article><b>'+esc(g?g.date+' 對'+g.opp+'　'+g.us+'：'+g.them+'（'+g.ha+'）':'整季 CSV（進階與守備，'+Object.keys(p.A).length+' 人）')+'</b><label>盃賽名稱<input list="cups" data-i="'+i+'" data-k="cup" value="'+esc(p.cup)+'"></label>'+(g?'<label>救援成功<select data-i="'+i+'" data-k="sv"><option value="">無</option>'+g.pit.map(([n,d])=>'<option'+(d.SV?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>':'')+p.warn.map(w=>'<p class="w">⚠ '+esc(w)+'</p>').join('')+'<button data-del="'+i+'">移除</button></article>'}).join('')}
 $('list').onchange=e=>{const {i,k}=e.target.dataset,p=pend[i];if(k=='cup')p.cup=e.target.value.trim();else for(const [n,d] of p.game.pit){if(n==e.target.value)d.SV=1;else delete d.SV}};
 $('list').onclick=e=>{const i=e.target.dataset.del;if(i!=null){pend.splice(+i,1);show()}};
