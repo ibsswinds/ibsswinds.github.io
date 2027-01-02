@@ -126,7 +126,9 @@ function batStats(g,halves){
    if(code&&who){const s=out[who]??={RAB:0,RH:0,NP:0,SWG:0,WH:0,FPN:0,FPSW:0};
      const p=pit.map(x=>x.replace(/^.*?: /,'').replace(/\.$/,'')).filter(k=>/^(Ball \d|Strike \d (looking|swinging)|Foul( tip)?|In play)$/.test(k)),swung=k=>/swinging|Foul|In play/.test(k);
      s.NP+=p.length;s.SWG+=p.filter(swung).length;s.WH+=p.filter(k=>/swinging|tip/.test(k)).length;if(p.length){s.FPN++;if(swung(p[0]))s.FPSW++}
-     if([...on.values()].some(b=>b>1)&&!['BB','HBP','SF','SH','CI'].includes(code)){s.RAB++;if(/^(1B|2B|3B|HR)$/.test(code))s.RH++}
+     const isRisp=[...on.values()].some(b=>b>1);
+     if(isRisp&&!['BB','HBP','SF','SH','CI'].includes(code)){s.RAB++;if(/^(1B|2B|3B|HR)$/.test(code))s.RH++}
+     console.log(h.inn, who, code, 'RISP:', isRisp, '壘上:', [...on.entries()]);
      const base={'1B':1,'2B':2,'3B':3,BB:1,HBP:1,E:1,FC:1,CI:1}[code]||(/dropped 3rd/.test(d)||e.type=='Dropped 3rd Strike'?1:0);
      if(base)on.set(who,base);if(code=='HR')runs++}
    d.split(/,\s*|\.\s+/).forEach((c,i)=>{if(i||!who)move(c);else{const r=c.slice(c.indexOf(who)+who.length);if(/ (scores|out advancing|advances)/.test(r)&&!/hits|grounds|singles/.test(r))move(who+r)}})
