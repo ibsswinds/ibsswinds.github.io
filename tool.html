@@ -1,0 +1,142 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>資料轉檔工具</title>
+<style>:root{--bg:#fdf8f5;--fg:#3f2f23;--card:#fff;--line:#efded5;--blue:#a9d9e5;color-scheme:light}@media(prefers-color-scheme:dark){:root{--bg:#171211;--fg:#f7ebe4;--card:#221b19;--line:#3b2f2a;--blue:#213d46;color-scheme:dark}}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 sans-serif;max-width:640px;margin:auto;padding:16px}article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+label{display:block;margin:6px 0}input,select,button{font:inherit;margin-left:6px;padding:4px 8px;max-width:100%}button{background:var(--blue);color:var(--fg);border:1px solid var(--line);border-radius:8px;cursor:pointer}.w{color:#c0561f;margin:4px 0}</style></head><body>
+<h1>資料轉檔工具</h1><p id="st">讀取 data.js 中…</p><label>手動選擇 data.js<input type="file" id="dj" accept=".js"></label>
+<label><b>加入 box score PDF 或整季 CSV</b><input type="file" id="files" multiple accept=".pdf,.csv"></label><label><b>或貼上 GameChanger 網頁的文字轉播</b>（可一次貼多場）<textarea id="tx" rows="6" style="width:100%;font:inherit"></textarea></label><button id="rd">讀取文字轉播</button><datalist id="cups"></datalist><div id="list"></div>
+<button id="dl">下載新的 data.js</button><p id="msg"></p><p><a href="./">回到數據網站</a></p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+const M='January February March April May June July August September October November December'.split(' ');
+const key=n=>n.replace(/[\s…]|\.{2,}/g,'');
+function parseBox(pages,roster){
+ const rows=[];for(const items of pages){const R={};for(const i of items)if(i.str.trim())(R[Math.round(i.transform[5])]??=[]).push([i.transform[4],i.str.normalize('NFKC')]);
+  for(const y of Object.keys(R).sort((a,b)=>b-a))rows.push(R[y].sort((a,b)=>a[0]-b[0]))}
+ const all=rows.map(r=>r.map(c=>c[1]).join(' '));
+ const dm=all.join('\n').match(/(Home|Away)\s+\w+ (\w+) (\d+), (\d{4})/);if(!dm)throw Error('找不到日期，這可能不是 box score');
+ const date=dm[4]+'-'+String(M.indexOf(dm[2])+1).padStart(2,'0')+'-'+dm[3].padStart(2,'0');
+ const half=(r,h)=>r.filter(c=>(c[0]>=306)==h).map(c=>c[1]);
+ const bh=rows.findIndex(r=>r.filter(c=>c[1]=='AB').length==2);
+ const us=/群風/.test(half(rows[bh],true).join(''));
+ const nameOf=h=>{const a=half(rows[bh],h);return a.slice(0,a.indexOf('AB')).join('').replace(/…/g,'')};
+ const li=all.findIndex(t=>/R H E$/.test(t)),n=rows[li].length-3;
+ const ls=[1,2].map(k=>{const a=rows[li+k].map(c=>c[1]),v=a.slice(-(n+3)).map(x=>x=='X'?'X':+x);return{nm:a.slice(0,-(n+3)).join(''),line:v.slice(0,n),h:v[n+1],e:v[n+2]}});
+ const oi=/IBSS|群風/.test(ls[0].nm)?0:1,ours=ls[oi],them=ls[1-oi];
+ const total=l=>l.reduce((a,v)=>a+(v=='X'?0:v),0);
+ const fix=raw=>{const k=key(raw);return roster.find(x=>key(x)==k)||roster.find(x=>key(x).startsWith(k))||raw.replace(/…/g,'').trim()};
+ const table=(start,cols)=>{const out=[];let i=start+1;for(;i<rows.length;i++){const a=half(rows[i],us);if(!a.length)continue;if(a[0]=='Totals')break;
+   const v=a.slice(-cols.length),s=a.slice(0,-cols.length).join(' ').replace(/^[RLS]\s+/,'').split('#')[0].replace(/\([A-Z0-9, ]*\)\s*$/,'').trim();
+   out.push([fix(s),Object.fromEntries(cols.map((c,j)=>[c,v[j]]))])}return[out,i]};
+ const [bat,bt]=table(bh,['AB','R','H','RBI','BB','SO']);
+ const ph=all.findIndex((t,i)=>i>bt&&/IP H R ER/.test(t));
+ const [pit,pt]=table(ph,['IP','H','R','ER','BB','SO','HR']);
+ const notes=(a,b)=>{const t=rows.slice(a+1,b).map(r=>half(r,us).join(' ')).join('').replace(/PITCHING.*|Scorekeeping.*/g,'');const o={};
+   const p=t.split(/(2B|3B|HR|TB|SB|SF|SAC|HBP|CS|LOB|E|W|L|SV|P-S|BF|WP):/);
+   for(let i=1;i<p.length;i+=2){o[p[i]]={};for(const e of p[i+1].split(',')){const m=e.trim().replace(/^[RLS]\s*/,'').match(/^(.*?)\s*(\d+-\d+|\d+)?$/);if(m&&m[1])o[p[i]][key(fix(m[1]))]=m[2]||'1'}}return o};
+ const bn=notes(bt,ph),pn=notes(pt,rows.length),g=(o,k,nm)=>+(o[k]?.[key(nm)]||0),warn=[];
+ const B=bat.map(([nm,d])=>{for(const k in d)d[k]=+d[k];Object.assign(d,{D:g(bn,'2B',nm),T:g(bn,'3B',nm),HBP:g(bn,'HBP',nm),SB:g(bn,'SB',nm),SF:g(bn,'SF',nm)});const hr=g(bn,'HR',nm);if(hr)d.HR=hr;d.PA=d.AB+d.BB+d.HBP+d.SF+g(bn,'SAC',nm);
+   const tb=d.H+d.D+2*d.T+3*hr;if(tb!=g(bn,'TB',nm))warn.push(nm+' 壘打數對不上');return[nm,d]});
+ const P=pit.map(([nm,d])=>{const [a,b]=d.IP.split('.'),x={outs:a*3+ +(b||0),H:+d.H,R:+d.R,ER:+d.ER,BB:+d.BB,SO:+d.SO};
+   for(const k of['W','L','SV'])if(pn[k]?.[key(nm)])x[k]=1;const ps=(pn['P-S']?.[key(nm)]||'0-0').split('-');x.P=+ps[0];x.S=+ps[1];x.BF=g(pn,'BF',nm);return[nm,x]});
+ const sum=(a,k)=>a.reduce((s,r)=>s+r[1][k],0),U=total(ours.line),T=total(them.line);
+ if(sum(B,'R')!=U)warn.push('得分加總不等於比分');if(sum(B,'H')!=ours.h)warn.push('安打加總不等於比分板');if(sum(P,'R')!=T)warn.push('投手失分加總不等於對手得分');
+ for(const [nm] of [...B,...P])if(!roster.includes(nm))warn.push('新球員名字，請確認沒有打錯：'+nm);
+ return{game:{date,opp:nameOf(!us),ha:dm[1]=='Home'?'主場':'客場',us:U,them:T,line:[ours.line,them.line],rhe:[[ours.h,ours.e],[them.h,them.e]],bat:B,pit:P},warn:[...new Set(warn)]};
+}
+function parseCSV(text){
+ const r=[];let row=[],c='',q=false;text=text.replace(/^\uFEFF/,'');
+ for(let i=0;i<text.length;i++){const x=text[i];if(q){if(x=='"'){if(text[i+1]=='"'){c+='"';i++}else q=false}else c+=x}else if(x=='"')q=true;else if(x==','){row.push(c);c=''}else if(x=='\n'){row.push(c.replace(/\r$/,''));r.push(row);row=[];c=''}else c+=x}
+ const [sec,h]=r,B=sec.indexOf('Batting'),P=sec.indexOf('Pitching'),F=sec.indexOf('Fielding');if(F<0)throw Error('不是 GameChanger 的整季 CSV');
+ const A={},FD={};
+ for(const x of r.slice(2)){if(x[0]=='Totals')break;const nm=x[1].trim(),at=(s,n)=>x[h.indexOf(n,s)],num=(s,n)=>parseFloat(at(s,n))||0,outs=(s,n)=>{const [u,v]=String(at(s,n)).split('.');return /^\d+$/.test(u)?u*3+ +(v||0):0};
+  const b={};for(const k of'PA AB H HR SO BB SF TB QAB HHB PS'.split(' '))b[k]=num(B,k);const bip=b.AB-b.SO+b.SF;for(const k of['LD','GB','FB'])b[k]=num(B,k+'%')*bip/100;
+  const ri=at(B,'BA/RISP');b.risp=isNaN(parseFloat(ri))?null:parseFloat(ri);
+  const p={};for(const k of'BF H SO BB HBP HR'.split(' '))p[k]=num(P,k);const o=outs(P,'IP'),np=num(P,'#P');Object.assign(p,{P:np,outs:o,FPS:num(P,'FPS%')*p.BF/100,SM:num(P,'SM%')*np/100,S:num(P,'S%')*np/100,FIPw:num(P,'FIP')*o});
+  A[nm]={b,p};const f={};for(const k of'TC PO A E DP PB SB CS'.split(' '))f[k]=Math.trunc(num(F,k));for(const k of'P C 1B 2B 3B SS LF CF RF'.split(' '))f['i'+k]=outs(F,k);FD[nm]=f}
+ return{A,FD};
+}
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let data=null,pend=[];
+function loadData(t){let o;try{o=new Function(t+';return{G,A,FD}')()}catch(_){throw Error('data.js 格式不對')}data=o;pend=[];$('list').innerHTML='';
+ $('st').textContent='已讀入 data.js：'+o.G.length+' 場比賽';$('cups').innerHTML=[...new Set(o.G.map(g=>g.cup))].map(c=>'<option value="'+esc(c)+'">').join('')}
+fetch('data.js',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(loadData).catch(()=>$('st').textContent='沒有自動讀到 data.js，請在下面手動選擇。');
+$('dj').onchange=async e=>{try{loadData(await e.target.files[0].text())}catch(x){$('st').textContent=x.message}};
+async function readPdf(f){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ const d=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true}).promise,pages=[];
+ for(let p=1;p<=d.numPages;p++)pages.push((await(await d.getPage(p)).getTextContent()).items);return pages}
+$('files').onchange=async e=>{if(!data){$('st').textContent='請先讀入目前的 data.js';return}
+ const roster=[...new Set(data.G.flatMap(g=>g.bat.map(r=>r[0])))];
+ for(const f of e.target.files){const item={file:f.name};try{
+   if(/\.csv$/i.test(f.name))Object.assign(item,parseCSV(await f.text()),{warn:[]});
+   else Object.assign(item,parseBox(await readPdf(f),roster));
+   const g=item.game,old=g&&data.G.find(x=>x.date==g.date&&x.opp==g.opp);
+   item.old=old;item.cup=old?old.cup:'';
+   if(old){item.warn.push('這場已經存在，會覆蓋舊資料');for(const [n,d] of old.pit)if(d.SV){const t=g.pit.find(r=>r[0]==n);if(t)t[1].SV=1}}
+  }catch(x){item.error=x.message}
+  pend.push(item)}
+ e.target.value='';show()};
+const TYPES=/^(Single|Double|Triple|Home Run|Walk|Intentional Walk|Strikeout|Dropped 3rd Strike|Hit By Pitch|Error|Fielder's Choice|Ground Out|Fly Out|Line Out|Pop Out|Double Play|Triple Play|Sacrifice Fly|Sacrifice Bunt|Bunt Out|Runner Out|Catcher's Interference)$/;
+const CODE={'Single':['1B','一壘安打'],'Double':['2B','二壘安打'],'Triple':['3B','三壘安打'],'Home Run':['HR','全壘打'],'Walk':['BB','四壞保送'],'Intentional Walk':['BB','故意四壞'],'Strikeout':['K','三振'],'Dropped 3rd Strike':['K','不死三振'],'Hit By Pitch':['HBP','觸身球上壘'],'Error':['E','失誤上壘'],"Fielder's Choice":['FC','野手選擇上壘'],'Ground Out':['G','滾地球出局'],'Fly Out':['F','飛球出局'],'Line Out':['L','平飛球出局'],'Pop Out':['F','內野高飛出局'],'Double Play':['DP','雙殺打'],'Triple Play':['TP','三殺打'],'Sacrifice Fly':['SF','高飛犧牲打'],'Sacrifice Bunt':['SH','犧牲觸擊'],'Bunt Out':['G','觸擊出局'],"Catcher's Interference":['CI','捕手妨礙']};
+const POS={pitcher:1,catcher:2,'first baseman':3,'second baseman':4,'third baseman':5,shortstop:6,'left fielder':7,'center fielder':8,'right fielder':9};
+const isUs=t=>/群風|IBSS/.test(t);
+function parsePbp(text){
+ const lines=text.replace(/((?:Top|Bottom) \d+(?:st|nd|rd|th) - )/g,'\n$1').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+ const games=[];let half=null,ev=null,last=99;
+ for(const l of lines){let m;
+  if(m=l.match(/^(Top|Bottom) (\d+)\w\w - (.+)$/)){const k=m[2]*2+(m[1]=='Bottom');if(k>=last)games.push([]);if(!games.length)games.push([]);last=k;half={inn:m[2]+(m[1]=='Top'?'上':'下'),team:isUs(m[3])?'群風國企材':m[3],ev:[]};games.at(-1).unshift(half);ev=null;continue}
+  if(!half)continue;
+  if(TYPES.test(l)){ev={type:l,text:[],pit:[]};half.ev.unshift(ev);continue}
+  if(!ev)continue;
+  if(m=l.match(/^(.+?) (\d+) - (.+?) (\d+)(?: \||$)/))ev.score=isUs(m[1])?m[2]+'-'+m[4]:m[4]+'-'+m[2];
+  if(m=l.match(/(\d) Outs?$/))ev.outs=+m[1];
+  else if(/\b(Ball \d|Strike \d|Foul|In play|Pickoff)\b|^Lineup changed/.test(l))ev.pit.push(l);else ev.text.push(l);
+ }
+ return games.map(halves=>{let score='0-0';const opp=halves.find(h=>h.team!='群風國企材')?.team||'';
+  return{opp,halves,pbp:halves.map(h=>{let outs=0;const plays=[];for(const e of h.ev){score=e.score||score;outs=e.outs??outs;const c=CODE[e.type];if(!c)continue;
+     const d=e.text.filter(t=>!/ at bat$|^\S.* \d+ - /.test(t)).join(' ');
+     const m=d.match(/^(?:[RLS] )?(.*?)\s*\b(?:walks|is intentionally|strikes out|singles|doubles|triples|hits|is hit|grounds|flies|lines|pops|reaches|bunts|out on|sacrifices)\b/);
+     let who=m?m[1].trim():'';if(h.team!='群風國企材')who=/^\d+$/.test(who)?who+'棒':who||'對手';
+     const p=d.match(/(?:to|by) (pitcher|catcher|first baseman|second baseman|third baseman|shortstop|left fielder|center fielder|right fielder)/);
+     let code=c[0],zh=c[1];if(p&&/^[GFL]$/.test(code))code+=POS[p[1]];if(e.type=='Strikeout'&&/looking/.test(d))zh='三振（反K）';
+     const runs=(d.match(/ scores\b/g)||[]).length;plays.push({desc:who+' '+code+' '+zh+(runs?'，'+runs+' 人得分':''),outs,score})}
+    return{inn:h.inn,team:h.team,score,plays}})}});
+}
+function swings(g,halves){
+ const t=g.pit.map(([n,d])=>({n,d,P:0,S:0,SW:0,SM:0,bf:0}));let i=0;
+ for(const h of halves){if(h.team=='群風國企材')continue;for(const e of h.ev){while(i<t.length-1&&t[i].bf>=t[i].d.BF)i++;const c=t[i];if(!c)continue;
+   for(const x of e.pit.join(', ').split(/,\s*/)){const k=x.replace(/^.*?: /,'').replace(/\.$/,'');
+     if(/^Ball \d$/.test(k))c.P++;else if(/^Strike \d looking$/.test(k)){c.P++;c.S++}else if(/^(Strike \d swinging|Foul( tip)?|In play)$/.test(k)){c.P++;c.S++;c.SW++;if(/swinging|tip/.test(k))c.SM++}}
+   if(e.type!='Runner Out')c.bf++}}
+ return t.map(c=>({n:c.n,S:c.S,SW:c.SW,SM:c.SM,ok:c.S==c.d.S,box:c.d.S}));
+}
+function checkPbp(g,pbp){
+ const w=[],got={},opp={H:0,BB:0,SO:0};
+ for(const h of pbp){const us=h.team=='群風國企材';for(const p of h.plays){const name=g.bat.map(r=>r[0]).find(n=>p.desc.startsWith(n+' ')),code=name?p.desc.slice(name.length+1).split(' ')[0]:p.desc.split(' ')[1];
+   const k=/^(1B|2B|3B|HR)$/.test(code)?'H':code=='BB'?'BB':code=='K'?'SO':code=='HBP'?'HBP':null;
+   if(us){if(!name)w.push(h.inn+' 認不出打者：'+p.desc);else if(k)(got[name]??={})[k]=(got[name][k]||0)+1}else if(k&&k in opp)opp[k]++}}
+ for(const[n,d]of g.bat)for(const k of['H','BB','SO','HBP'])if((got[n]?.[k]||0)!=d[k])w.push(n+' '+k+'：轉播 '+(got[n]?.[k]||0)+'／box '+d[k]);
+ for(const k in opp){const v=g.pit.reduce((a,r)=>a+r[1][k],0);if(opp[k]!=v)w.push('對手 '+k+'：轉播 '+opp[k]+'／box '+v)}
+ const end=pbp.at(-1)?.score;if(end!=g.us+'-'+g.them)w.push('最終比分 '+end+' 與 '+g.us+'-'+g.them+' 不符');
+ return w;
+}
+$('rd').onclick=()=>{if(!data){$('st').textContent='請先讀入目前的 data.js';return}
+ const games=parsePbp($('tx').value);if(!games.length)$('msg').textContent='沒有找到 Top／Bottom 開頭的局次。';
+ for(const x of games){const n=s=>s.replace(/\s/g,''),hit=data.G.filter(g=>n(g.opp)==n(x.opp));
+  if(hit.length!=1){pend.push({file:'文字轉播 對'+x.opp,error:hit.length?'同一對手有多場，目前無法自動判斷':'資料裡沒有這個對手，請先加入 box score 並按下載，再用新的 data.js'});continue}
+  pend.push({pbp:x.pbp,sw:swings(hit[0],x.halves),target:hit[0],cup:hit[0].cup,warn:checkPbp(hit[0],x.pbp)})}
+ $('tx').value='';show()};
+function show(){$('list').innerHTML=pend.map((p,i)=>{if(p.error)return'<article><b>'+esc(p.file)+'</b><p class="w">讀取失敗：'+esc(p.error)+'</p></article>';if(p.pbp)return'<article><b>逐打席 '+esc(p.target.date+' 對'+p.target.opp)+'（'+p.pbp.length+' 個半局）</b>'+(p.warn.length?p.warn.map(w=>'<p class="w">⚠ '+esc(w)+'</p>').join(''):'<p>與 box score 相符</p>')+p.sw.map(w=>w.ok?'<p>'+esc(w.n)+'：揮棒 '+w.SW+'、揮空 '+w.SM+'</p>':'<p class="w">⚠ '+esc(w.n)+' 好球數 '+w.S+'／box '+w.box+'，不寫入</p>').join('')+'<button data-del="'+i+'">移除</button></article>';const g=p.game;
+  return'<article><b>'+esc(g?g.date+' 對'+g.opp+'　'+g.us+'：'+g.them+'（'+g.ha+'）':'整季 CSV（進階與守備，'+Object.keys(p.A).length+' 人）')+'</b><label>盃賽名稱<input list="cups" data-i="'+i+'" data-k="cup" value="'+esc(p.cup)+'"></label>'+(g?'<label>救援成功<select data-i="'+i+'" data-k="sv"><option value="">無</option>'+g.pit.map(([n,d])=>'<option'+(d.SV?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>':'')+p.warn.map(w=>'<p class="w">⚠ '+esc(w)+'</p>').join('')+'<button data-del="'+i+'">移除</button></article>'}).join('')}
+$('list').onchange=e=>{const {i,k}=e.target.dataset,p=pend[i];if(k=='cup')p.cup=e.target.value.trim();else for(const [n,d] of p.game.pit){if(n==e.target.value)d.SV=1;else delete d.SV}};
+$('list').onclick=e=>{const i=e.target.dataset.del;if(i!=null){pend.splice(+i,1);show()}};
+function save(n,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/javascript'}));a.download=n;a.click()}
+let adv=null;fetch('adv-games.js',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>adv=new Function(t+';return{AG,FDG}')()).catch(()=>$('msg').textContent='沒有讀到 adv-games.js，無法更新 Whiff%。');
+$('dl').onclick=()=>{const ok=pend.filter(p=>!p.error);if(!ok.length||ok.some(p=>!p.cup)){$('msg').textContent='請先加入檔案，並填好每一筆的盃賽名稱。';return}
+ for(const p of ok){if(p.pbp){data.G.find(x=>x.date==p.target.date&&x.opp==p.target.opp).pbp=p.pbp}else if(p.game){const g={...data.G.find(x=>x.date==p.game.date&&x.opp==p.game.opp),...p.game,cup:p.cup};data.G=data.G.filter(x=>!(x.date==g.date&&x.opp==g.opp)).concat(g)}
+  else for(const k of['A','FD']){data[k]=data[k].filter(c=>c.cup!=p.cup).concat({cup:p.cup,players:p[k]})}}
+ data.G.sort((a,b)=>a.date.localeCompare(b.date));
+ const out=['G','A','FD'].map(k=>'const '+k+'=[\n'+data[k].map(x=>JSON.stringify(x)).join(',\n')+'\n];\n').join('');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/javascript'}));a.download='data.js';a.click();
+ if(adv&&ok.some(p=>p.sw)){for(const p of ok.filter(p=>p.sw)){const a=adv.AG.find(x=>x.date==p.target.date);for(const w of p.sw){const q=a?.players[w.n]?.p;if(q&&w.ok){q.SW=w.SW;q.SM=w.SM}}}setTimeout(()=>save('adv-games.js','const AG = '+JSON.stringify(adv.AG)+';\nconst FDG = '+JSON.stringify(adv.FDG)+';\n'),400)}
+ $('msg').textContent='已下載 data.js（共 '+data.G.length+' 場）。上傳到 GitHub 覆蓋舊檔即可。'};
+</script></body></html>
