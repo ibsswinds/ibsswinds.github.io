@@ -142,7 +142,7 @@ body.detail main>:not(nav):not(#d):not(#x),body.detail header .score{display:non
 <p>點欄位名稱排序，點球員看個人明細。</p>
 <section id="d" aria-live="polite"></section></main>
 <script src="data.js?v=20261231"></script>
-<script src="adv-games.js?v=20270102"></script>
+<script src="adv-games.js?v=20270104"></script>
 <script>
 const yearOf=d=>(+d.slice(0,4)-(+d.slice(5,7)<8?1:0)-1911)+' 學年';
 const inYear=c=>G.some(g=>g.cup==c&&yearOf(g.date)==filter);
@@ -154,12 +154,13 @@ let qName='',minThreshold=0;
 const ABCATS={
  core:['精簡核心',[0,1,2,4,5,7,8,12,13,14]],
  contact:['擊球型態',[0,2,3,9,10,11]],
- plate:['選球紀律',[0,1,4,5,6,12]]
+ plate:['選球紀律',[0,1,4,5,6,12,18,19,20]],
+ risp:['得點圈',[0,15,16,17]]
 };
 const APCATS={
- core:['精簡核心',[0,1,2,3,4,5,8,9]],
+ core:['精簡核心',[0,1,2,3,10,4,5,8,9]],
  dom:['壓制力',[0,4,5,6,8,9]],
- cmd:['控球效率',[0,1,2,3,7]]
+ cmd:['控球效率',[0,1,2,3,10,7]]
 };
 const BCATS={
  core:['精簡核心',[0,2,6,7,10,11,14]],
@@ -499,19 +500,26 @@ const AB_=[
  ['飛球%',d=>div(d.FB,d.AB-d.SO+d.SF),pct],
  ['BB/K',d=>div(d.BB,d.SO),f2],
  ['wOBA',woba,f3],
- ['RC',rc,f2]
+ ['RC',rc,f2],
+ ['得點圈打數',d=>d.RAB??null,v=>v],
+ ['得點圈安打',d=>d.RH??null,v=>v],
+ ['得點圈打擊率',d=>div(d.RH,d.RAB),f3],
+ ['揮棒率',d=>div(d.SWG,d.NP),pct],
+ ['打者揮空率',d=>div(d.WH,d.SWG),pct],
+ ['首球揮棒%',d=>div(d.FPSW,d.FPN),pct]
 ];
 const AP=[
  ['面對打席',d=>d.BF,v=>v],
  ['首球好球%',d=>div(d.FPS,d.BF),pct],
  ['好球%',d=>div(d.S,d.P),pct],
- ['揮空率（每球）',d=>div(d.SM,d.P),pct],
+ ['Whiff%',d=>div(d.SM,d.SW),pct],
  ['三振%',d=>div(d.SO,d.BF),pct],
  ['四壞%',d=>div(d.BB,d.BF),pct],
  ['被打擊率',d=>div(d.H,d.BF-d.BB-d.HBP),f3],
  ['每局用球',d=>div(d.P*3,d.outs),f2],
  ['FIP',d=>div(d.FIPw,d.outs),f2],
- ['K-BB%',d=>d.BF?((d.SO-d.BB)/d.BF):null,pct]
+ ['K-BB%',d=>d.BF?((d.SO-d.BB)/d.BF):null,pct],
+ ['CSW%',d=>d.SW!=null&&d.P?(d.S-d.SW+d.SM)/d.P:null,pct]
 ];
 const hasAG=()=>typeof AG!=='undefined'&&Array.isArray(AG)&&AG.length>0;
 const hasFDG=()=>typeof FDG!=='undefined'&&Array.isArray(FDG)&&FDG.length>0;
@@ -617,7 +625,7 @@ function pitcherRadar(x){
   ['K%',d=>div(d.SO,d.BF),pct,false],
   ['BB%',d=>div(d.BB,d.BF),pct,true],
   ['好球率',d=>div(d.S,d.P),pct,false],
-  ['揮空率',d=>div(d.SM,d.P),pct,false],
+  ['Whiff%',d=>div(d.SM,d.SW),pct,false],
   ['壓制力(FIP)',d=>div(d.FIPw,d.outs),f2,true]
  ];
  const axes=specs.map(([label,fn,fmt,lg])=>{const v=fn(mine);return{label,valStr:v==null?'-':fmt(v),pr:calcPR(fn,v,lg)}});
@@ -628,7 +636,7 @@ function prCard(x,kind){
  const names=[...new Set(acups().flatMap(c=>Object.keys(c.players)))];
  const items=kind=='b'
   ?[['優質打席%',d=>div(d.QAB,d.PA),pct,false],['強擊球率',d=>div(d.HHB,d.AB-d.SO+d.SF),pct,false],['四壞%',d=>div(d.BB,d.PA),pct,false],['ISO 純長打',d=>div(d.TB-d.H,d.AB),f3,false],['三振%',d=>div(d.SO,d.PA),pct,true]]
-  :[['首球好球%',d=>div(d.FPS,d.BF),pct,false],['好球%',d=>div(d.S,d.P),pct,false],['揮空率',d=>div(d.SM,d.P),pct,false],['三振%',d=>div(d.SO,d.BF),pct,false],['FIP',d=>div(d.FIPw,d.outs),f2,true]];
+  :[['首球好球%',d=>div(d.FPS,d.BF),pct,false],['好球%',d=>div(d.S,d.P),pct,false],['Whiff%',d=>div(d.SM,d.SW),pct,false],['三振%',d=>div(d.SO,d.BF),pct,false],['FIP',d=>div(d.FIPw,d.outs),f2,true]];
  const mine=merge(x,kind);if(!mine||(kind=='b'?!mine.PA:!mine.BF))return '';
  const pool=names.map(n=>merge(n,kind)).filter(d=>d&&(kind=='b'?d.PA>=3:d.BF>=3));
  const rows=items.map(([label,fn,fmt,lowGood])=>{
@@ -802,7 +810,7 @@ const CP_METRICS=[
  ['fip','FIP',d=>d._a?div(d._a.FIPw,d._a.outs):null,f2],
  ['kp','K%',d=>d._a?div(d._a.SO,d._a.BF):div(d.pSO,d.BF),pct],
  ['bbp','BB%',d=>d._a?div(d._a.BB,d._a.BF):div(d.pBB,d.BF),pct],
- ['sw','揮空率',d=>d._a?div(d._a.SM,d._a.P):null,pct]
+ ['sw','Whiff%',d=>d._a?div(d._a.SM,d._a.SW):null,pct]
 ];
 
 function getChartPool(kind){
@@ -1064,7 +1072,7 @@ function chartWorkshop(){
    };
    const specs=cKind==='b'
     ?[['上壘 OBP',obp,f3,false],['長打 SLG',slg,f3,false],['選球 BB%',d=>div(d.BB,d.PA),pct,false],['擊球品質',d=>d._a?div(d._a.QAB,d._a.PA):null,pct,false],['速度/盜壘',d=>d.SB||0,v=>v+'盜',false]]
-    :[['K%',d=>div(d.pSO,d.BF),pct,false],['BB%',d=>div(d.pBB,d.BF),pct,true],['好球率',d=>div(d.S,d.P),pct,false],['揮空率',d=>d._a?div(d._a.SM,d._a.P):null,pct,false],['FIP',d=>d._a?div(d._a.FIPw,d._a.outs):null,f2,true]];
+    :[['K%',d=>div(d.pSO,d.BF),pct,false],['BB%',d=>div(d.pBB,d.BF),pct,true],['好球率',d=>div(d.S,d.P),pct,false],['Whiff%',d=>d._a?div(d._a.SM,d._a.SW):null,pct,false],['FIP',d=>d._a?div(d._a.FIPw,d._a.outs):null,f2,true]];
    const axes=specs.map(([label,fn,fmt,lg])=>{
     const vA=fn(pA.d),vB=fn(pB.d);
     return {label,valA:vA==null?'-':fmt(vA),valB:vB==null?'-':fmt(vB),prA:calcPR(fn,vA,lg),prB:calcPR(fn,vB,lg)};
