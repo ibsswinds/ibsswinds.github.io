@@ -122,7 +122,7 @@ function batStats(g,halves){
   for(const e of h.ev){
    const pit=e.pit.join(', ').split(/,\s*/);pit.forEach(move);
    const d=e.text.filter(t=>!/ at bat$/.test(t)).join(' '),
-         who=names.find(n=>strip(d).startsWith(n+' ')||d.includes(n+' '));
+         who=names.find(n=>strip(d).startsWith(n+' '));
    const code=CODE[e.type]?.[0];
    if(code&&!who&&d.trim())console.warn('⚠ 認不出打者:',h.inn,e.type,d);
    if(code&&who){const s=out[who]??={RAB:0,RH:0,NP:0,SWG:0,WH:0,FPN:0,FPSW:0};
